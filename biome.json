@@ -1,0 +1,276 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/out",
+      "!**/coverage",
+      "!**/dist",
+      "!**/cypress",
+      "!**/next-env.d.ts",
+      "!**/package-lock.json"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "performance": {
+        "noBarrelFile": "error"
+      },
+      "complexity": {
+        "noStaticOnlyClass": "error"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "error"
+      },
+      "style": {
+        "useImportType": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/modules/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
+                    ],
+                    "message": "Hexagonal Architecture violation: src/modules/ must never import from src/sections/ or src/app/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/*/domain/**", "src/modules/*/application/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "next",
+                      "next/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "@radix-ui/**",
+                      "lucide-react"
+                    ],
+                    "message": "Pure Core Domain/Application violation: domain/ and application/ must not depend on Next.js, React, UI components, or sections."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/welcome/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "../promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "../cms/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/welcome must not import from sibling sections."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/promotion/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/welcome",
+                      "@/sections/welcome/**",
+                      "**/sections/welcome/**",
+                      "../welcome/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "../cms/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/promotion must not import from sibling sections."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/cms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/welcome",
+                      "@/sections/welcome/**",
+                      "**/sections/welcome/**",
+                      "../welcome/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "../promotion/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/cms must not import from sibling sections."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/**", "src/app/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noRestrictedElements": {
+              "level": "error",
+              "options": {
+                "elements": {
+                  "html": "Zero Native HTML policy: use <DocumentHtml> from @/components/ui/document.",
+                  "body": "Zero Native HTML policy: use <DocumentBody> from @/components/ui/document.",
+                  "div": "Zero Native HTML policy: use <Box>, <Flex>, <Grid>, or <Container> from @/components/ui/.",
+                  "span": "Zero Native HTML policy: use <Typography> or <Box as='span'> from @/components/ui/.",
+                  "section": "Zero Native HTML policy: use <Box as='section'> from @/components/ui/box.",
+                  "main": "Zero Native HTML policy: use <Box as='main'> from @/components/ui/box.",
+                  "header": "Zero Native HTML policy: use <Box as='header'> from @/components/ui/box.",
+                  "footer": "Zero Native HTML policy: use <Box as='footer'> from @/components/ui/box.",
+                  "nav": "Zero Native HTML policy: use <Box as='nav'> from @/components/ui/box.",
+                  "article": "Zero Native HTML policy: use <Box as='article'> or <Card> from @/components/ui/.",
+                  "aside": "Zero Native HTML policy: use <Box as='aside'> from @/components/ui/box.",
+                  "p": "Zero Native HTML policy: use <Typography variant='body'> from @/components/ui/typography.",
+                  "h1": "Zero Native HTML policy: use <Typography variant='h1'> from @/components/ui/typography.",
+                  "h2": "Zero Native HTML policy: use <Typography variant='h2'> from @/components/ui/typography.",
+                  "h3": "Zero Native HTML policy: use <Typography variant='h3'> from @/components/ui/typography.",
+                  "h4": "Zero Native HTML policy: use <Typography variant='h4'> from @/components/ui/typography.",
+                  "h5": "Zero Native HTML policy: use <Typography variant='h4'> from @/components/ui/typography.",
+                  "h6": "Zero Native HTML policy: use <Typography variant='caption'> from @/components/ui/typography.",
+                  "button": "Zero Native HTML policy: use <Button> from @/components/ui/button.",
+                  "input": "Zero Native HTML policy: use <Input> from @/components/ui/input.",
+                  "textarea": "Zero Native HTML policy: use <Textarea> from @/components/ui/textarea.",
+                  "select": "Zero Native HTML policy: use <Select> from @/components/ui/select.",
+                  "option": "Zero Native HTML policy: use <SelectOption> from @/components/ui/select.",
+                  "label": "Zero Native HTML policy: use <Label> from @/components/ui/label.",
+                  "form": "Zero Native HTML policy: use <Form> from @/components/ui/form.",
+                  "a": "Zero Native HTML policy: use <AppLink> from @/components/ui/link.",
+                  "ul": "Zero Native HTML policy: use <List> from @/components/ui/list.",
+                  "ol": "Zero Native HTML policy: use <List ordered> from @/components/ui/list.",
+                  "li": "Zero Native HTML policy: use <ListItem> from @/components/ui/list.",
+                  "table": "Zero Native HTML policy: use <Table> from @/components/ui/table.",
+                  "thead": "Zero Native HTML policy: use <TableHeader> from @/components/ui/table.",
+                  "tbody": "Zero Native HTML policy: use <TableBody> from @/components/ui/table.",
+                  "tfoot": "Zero Native HTML policy: use <TableFooter> from @/components/ui/table.",
+                  "tr": "Zero Native HTML policy: use <TableRow> from @/components/ui/table.",
+                  "th": "Zero Native HTML policy: use <TableHead> from @/components/ui/table.",
+                  "td": "Zero Native HTML policy: use <TableCell> from @/components/ui/table.",
+                  "hr": "Zero Native HTML policy: use <Separator> from @/components/ui/separator.",
+                  "strong": "Zero Native HTML policy: use <Typography> from @/components/ui/typography.",
+                  "small": "Zero Native HTML policy: use <Typography variant='caption'> from @/components/ui/typography.",
+                  "code": "Zero Native HTML policy: use <Typography variant='code'> from @/components/ui/typography."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
