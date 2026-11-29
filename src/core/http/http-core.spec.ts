@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getAppConfig } from "@/app/core/config/app-config";
-import { readRuntimeEnv } from "@/app/core/env";
-import { ApiError } from "@/app/core/errors/ApiError";
-import { DomainError } from "@/app/core/errors/DomainError";
-import { getHttpClient } from "@/app/core/http/http-client";
-import { getBrowserStorageService } from "@/app/core/storage/browser-storage-service";
-import { getErrorMessage } from "@/app/core/utils/errorUtils";
-import { HttpResultHandler } from "@/app/core/utils/HttpResultHandler";
+import { getAppConfig } from "@/core/config/app-config";
+import { readRuntimeEnv } from "@/core/env";
+import { ApiError } from "@/core/errors/ApiError";
+import { DomainError } from "@/core/errors/DomainError";
+import { getHttpClient } from "@/core/http/http-client";
+import { getBrowserStorageService } from "@/core/storage/browser-storage-service";
+import { getErrorMessage } from "@/core/utils/errorUtils";
+import { HttpResultHandler } from "@/core/utils/HttpResultHandler";
 
 describe("Core Single Source HTTP, Error Utils, & Runtime Env (Triple A)", () => {
   afterEach(() => {

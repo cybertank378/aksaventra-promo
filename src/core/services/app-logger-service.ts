@@ -1,4 +1,4 @@
-import { getAppConfig } from "@/app/core/config/app-config";
+import { getAppConfig } from "@/core/config/app-config";
 
 export type AppLogLevel = "INFO" | "WARN" | "ERROR";
 

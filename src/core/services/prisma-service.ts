@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import { getAppConfig } from "@/app/core/config/app-config";
+import { getAppConfig } from "@/core/config/app-config";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const PRISMA_SERVICE_SYMBOL = Symbol.for("aksaventra.core.prisma_service");

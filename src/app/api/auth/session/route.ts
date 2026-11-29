@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { getCmsSessionManager } from "@/app/core/auth/cms-session-manager";
-import { getCsrfGuard } from "@/app/core/auth/csrf-guard";
-import { getAppConfig } from "@/app/core/config/app-config";
-import { ApiError } from "@/app/core/errors/ApiError";
-import { DomainError } from "@/app/core/errors/DomainError";
-import { HttpResultHandler } from "@/app/core/utils/HttpResultHandler";
+import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
+import { getCsrfGuard } from "@/core/auth/csrf-guard";
+import { getAppConfig } from "@/core/config/app-config";
+import { ApiError } from "@/core/errors/ApiError";
+import { DomainError } from "@/core/errors/DomainError";
+import { HttpResultHandler } from "@/core/utils/HttpResultHandler";
 
 const loginSchema = z
   .object({

@@ -1,5 +1,5 @@
-import { getAppConfig } from "@/app/core/config/app-config";
-import { getHttpClient } from "@/app/core/http/http-client";
+import { getAppConfig } from "@/core/config/app-config";
+import { getHttpClient } from "@/core/http/http-client";
 
 export interface AuthSessionStatus {
   readonly authenticated: boolean;

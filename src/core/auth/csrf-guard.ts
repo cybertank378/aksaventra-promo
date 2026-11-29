@@ -1,9 +1,9 @@
 import type { NextRequest, NextResponse } from "next/server";
-import { type CmsSessionPayload, getCmsSessionManager } from "@/app/core/auth/cms-session-manager";
-import { getAppConfig } from "@/app/core/config/app-config";
-import { DomainError } from "@/app/core/errors/DomainError";
-import type { ApiResponse } from "@/app/core/types/ApiResponse";
-import { HttpResultHandler } from "@/app/core/utils/HttpResultHandler";
+import { type CmsSessionPayload, getCmsSessionManager } from "@/core/auth/cms-session-manager";
+import { getAppConfig } from "@/core/config/app-config";
+import { DomainError } from "@/core/errors/DomainError";
+import type { ApiResponse } from "@/core/types/ApiResponse";
+import { HttpResultHandler } from "@/core/utils/HttpResultHandler";
 
 export type CmsMutationAuthorizationResult =
   | { readonly ok: true; readonly session: CmsSessionPayload }

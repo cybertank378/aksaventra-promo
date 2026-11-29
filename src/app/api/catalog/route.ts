@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { getCmsSessionManager } from "@/app/core/auth/cms-session-manager";
-import { getCsrfGuard } from "@/app/core/auth/csrf-guard";
-import { DomainError } from "@/app/core/errors/DomainError";
-import { HttpResultHandler } from "@/app/core/utils/HttpResultHandler";
+import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
+import { getCsrfGuard } from "@/core/auth/csrf-guard";
+import { DomainError } from "@/core/errors/DomainError";
+import { HttpResultHandler } from "@/core/utils/HttpResultHandler";
 import { CreateCatalogItemUseCase } from "@/modules/catalog/application/use-cases/create-catalog-item-use-case";
 import { DeleteCatalogItemUseCase } from "@/modules/catalog/application/use-cases/delete-catalog-item-use-case";
 import { GetAdminCatalogUseCase } from "@/modules/catalog/application/use-cases/get-admin-catalog-use-case";

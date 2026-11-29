@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getBrowserStorageService } from "@/app/core/storage/browser-storage-service";
+import { getBrowserStorageService } from "@/core/storage/browser-storage-service";
 
 interface SamplePayload {
   readonly id: string;

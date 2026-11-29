@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { getCmsSessionManager } from "@/app/core/auth/cms-session-manager";
-import { getCsrfGuard } from "@/app/core/auth/csrf-guard";
-import { getAppConfig } from "@/app/core/config/app-config";
+import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
+import { getCsrfGuard } from "@/core/auth/csrf-guard";
+import { getAppConfig } from "@/core/config/app-config";
 
 describe("Core Auth Singletons: CmsSessionManager & CsrfGuard (Triple A)", () => {
   describe("Positive Scenarios", () => {

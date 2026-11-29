@@ -1,4 +1,4 @@
-import { getPrismaService } from "@/app/core/services/prisma-service";
+import { getPrismaService } from "@/core/services/prisma-service";
 import type {
   AuditLoggerPort,
   CatalogAuditEvent,

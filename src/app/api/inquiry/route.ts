@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { getCsrfGuard } from "@/app/core/auth/csrf-guard";
-import { ApiError } from "@/app/core/errors/ApiError";
-import { DomainError } from "@/app/core/errors/DomainError";
-import { getPrismaService } from "@/app/core/services/prisma-service";
-import { HttpResultHandler } from "@/app/core/utils/HttpResultHandler";
+import { getCsrfGuard } from "@/core/auth/csrf-guard";
+import { ApiError } from "@/core/errors/ApiError";
+import { DomainError } from "@/core/errors/DomainError";
+import { getPrismaService } from "@/core/services/prisma-service";
+import { HttpResultHandler } from "@/core/utils/HttpResultHandler";
 import { schoolInquiryInputSchema } from "@/modules/catalog/application/schemas/catalog-input-schema";
 import { sanitizePlainText } from "@/modules/catalog/domain/text-sanitizer";
 

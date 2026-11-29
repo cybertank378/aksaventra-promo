@@ -24,7 +24,7 @@ Setiap modul otonom (`catalog` dan `inquiry`) dibagi menjadi tiga layer:
 
 * **Domain Layer:** Berisi cetak biru data (`ProductOverview`, `SchoolService`, `PricingPlan`, `Money` value object pada `catalog`; `SchoolInquiry` & `InquiryStatus` pada `inquiry`) dan aturan validasi domain murni. Tidak boleh mengimpor library luar selain utilitas TS standar.
 * **Application / Ports Layer:** Mendefinisikan apa yang bisa dilakukan sistem (`CreateCatalogItemUseCase`, `GetPublicCatalogUseCase`, `SubmitSchoolInquiryUseCase`, `UpdateInquiryStatusUseCase`) dan Interface (Ports) untuk Database atau Service eksternal (`CatalogRepositoryPort`, `InquiryRepositoryPort`, `AuditLoggerPort`).
-* **Infrastructure Layer:** Implementasi konkret (Adapters) yang mengonsumsi layanan singleton terpusat di `src/app/core/` (HTTP, Storage, Prisma, Logger) dan dilarang mengimpor dari `src/sections/` maupun rute/halaman `src/app/api` / `src/app/page`.
+* **Infrastructure Layer:** Implementasi konkret (Adapters) yang mengonsumsi layanan singleton terpusat di `src/core/` (HTTP, Storage, Prisma, Logger) dan dilarang keras mengimpor apa pun dari `src/sections/` maupun `src/app/`.
   - `InMemoryCatalogAdapter` / `LocalStorageCatalogAdapter` / `InMemoryInquiryAdapter`: Implementasi penyimpanan lokal/demo.
   - `PrismaCatalogAdapter` / `PrismaInquiryAdapter`: Implementasi PostgreSQL berbasis Prisma 7 (`@prisma/adapter-pg`).
   - `HttpCatalogAdapter` / `HttpInquiryAdapter`: Implementasi komunikasi ke API Route (`/api/catalog`, `/api/inquiry`) via `HttpClient` core.

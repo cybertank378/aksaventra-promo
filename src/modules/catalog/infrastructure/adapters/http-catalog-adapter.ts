@@ -1,6 +1,6 @@
-import { getAppConfig } from "@/app/core/config/app-config";
-import { getHttpClient } from "@/app/core/http/http-client";
-import { getErrorMessage } from "@/app/core/utils/errorUtils";
+import { getAppConfig } from "@/core/config/app-config";
+import { getHttpClient } from "@/core/http/http-client";
+import { getErrorMessage } from "@/core/utils/errorUtils";
 import type { CatalogAuditEvent } from "@/modules/catalog/application/ports/audit-logger-port";
 import type {
   CreateCatalogItemInput,

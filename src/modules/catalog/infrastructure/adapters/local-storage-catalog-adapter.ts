@@ -1,5 +1,5 @@
-import { getAppConfig } from "@/app/core/config/app-config";
-import { getBrowserStorageService } from "@/app/core/storage/browser-storage-service";
+import { getAppConfig } from "@/core/config/app-config";
+import { getBrowserStorageService } from "@/core/storage/browser-storage-service";
 import type { CatalogRepositoryPort } from "@/modules/catalog/application/ports/catalog-repository-port";
 import {
   type CatalogSnapshot,

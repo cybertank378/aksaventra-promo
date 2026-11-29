@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DELETE, GET, POST, PUT } from "@/app/api/catalog/route";
-import { getCmsSessionManager } from "@/app/core/auth/cms-session-manager";
-import { getAppConfig } from "@/app/core/config/app-config";
+import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
+import { getAppConfig } from "@/core/config/app-config";
 import { resetServerCatalogRepository } from "@/modules/catalog/infrastructure/adapters/in-memory-catalog-adapter";
 import { getServerAuditLogger } from "@/modules/catalog/infrastructure/adapters/structured-audit-logger";
 

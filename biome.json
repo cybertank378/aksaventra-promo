@@ -70,7 +70,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/app/core/**"],
+      "includes": ["src/core/**"],
       "linter": {
         "rules": {
           "style": {
@@ -89,16 +89,16 @@
                       "@/components",
                       "@/components/**",
                       "**/components/**",
-                      "@/app/api",
-                      "@/app/api/**",
-                      "**/app/api/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**",
                       "react",
                       "react-dom",
                       "react-dom/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Core Isolation violation: src/app/core/ must never import from feature modules, sections, UI components, or API routes."
+                    "message": "Core Isolation violation: src/core/ must never import from feature modules, sections, UI components, or src/app/."
                   }
                 ]
               }
@@ -124,6 +124,8 @@
                       "next",
                       "next/**",
                       "zod",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -138,7 +140,7 @@
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Pure Catalog Domain violation: domain/ must remain pure TypeScript with zero framework, UI, app, section, or sibling module imports."
+                    "message": "Pure Catalog Domain violation: domain/ must remain pure TypeScript with zero framework, core, UI, app, section, or sibling module imports."
                   }
                 ]
               }
@@ -163,6 +165,8 @@
                       "react-dom/**",
                       "next",
                       "next/**",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -177,7 +181,7 @@
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, UI components, sections, app, or sibling module inquiry."
+                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling module inquiry."
                   }
                 ]
               }
@@ -203,13 +207,11 @@
                       "@/sections",
                       "@/sections/**",
                       "**/sections/**",
-                      "@/app/api",
-                      "@/app/api/**",
-                      "**/app/api/**",
-                      "@/app/page",
-                      "@/app/layout"
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
                     ],
-                    "message": "Catalog Infrastructure violation: adapters may consume @/app/core/** only and must not import sibling module inquiry, sections, or app routes/pages."
+                    "message": "Hexagonal Architecture violation: src/modules/catalog must never import from src/sections/, src/app/, or sibling module inquiry."
                   }
                 ]
               }
@@ -235,6 +237,8 @@
                       "next",
                       "next/**",
                       "zod",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -249,7 +253,7 @@
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Pure Inquiry Domain violation: domain/ must remain pure TypeScript with zero framework, UI, app, section, or sibling module imports."
+                    "message": "Pure Inquiry Domain violation: domain/ must remain pure TypeScript with zero framework, core, UI, app, section, or sibling module imports."
                   }
                 ]
               }
@@ -274,6 +278,8 @@
                       "react-dom/**",
                       "next",
                       "next/**",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -288,7 +294,7 @@
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Inquiry Application violation: application/ must not depend on Next.js, React, UI components, sections, app, or sibling module catalog."
+                    "message": "Inquiry Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling module catalog."
                   }
                 ]
               }
@@ -314,13 +320,11 @@
                       "@/sections",
                       "@/sections/**",
                       "**/sections/**",
-                      "@/app/api",
-                      "@/app/api/**",
-                      "**/app/api/**",
-                      "@/app/page",
-                      "@/app/layout"
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
                     ],
-                    "message": "Inquiry Infrastructure violation: adapters may consume @/app/core/** only and must not import sibling module catalog, sections, or app routes/pages."
+                    "message": "Hexagonal Architecture violation: src/modules/inquiry must never import from src/sections/, src/app/, or sibling module catalog."
                   }
                 ]
               }

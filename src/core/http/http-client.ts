@@ -1,7 +1,7 @@
-import { getAppConfig } from "@/app/core/config/app-config";
-import { ApiError } from "@/app/core/errors/ApiError";
-import { getBrowserStorageService } from "@/app/core/storage/browser-storage-service";
-import { getErrorMessage } from "@/app/core/utils/errorUtils";
+import { getAppConfig } from "@/core/config/app-config";
+import { ApiError } from "@/core/errors/ApiError";
+import { getBrowserStorageService } from "@/core/storage/browser-storage-service";
+import { getErrorMessage } from "@/core/utils/errorUtils";
 
 export interface HttpRequestOptions {
   readonly query?: Record<string, string | undefined>;

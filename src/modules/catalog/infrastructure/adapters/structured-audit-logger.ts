@@ -1,4 +1,4 @@
-import { getAppLoggerService } from "@/app/core/services/app-logger-service";
+import { getAppLoggerService } from "@/core/services/app-logger-service";
 import type {
   AuditLoggerPort,
   CatalogAuditEvent,
@@ -8,7 +8,7 @@ const MAX_AUDIT_ENTRIES = 200;
 
 /**
  * ISO/IEC 27001:2022 Annex A.8.15 structured audit logger for CMS mutations.
- * Delegates structured log output to AppLoggerService singleton in src/app/core.
+ * Delegates structured log output to AppLoggerService singleton in src/core.
  */
 export class StructuredAuditLogger implements AuditLoggerPort {
   private readonly entries: CatalogAuditEvent[] = [];

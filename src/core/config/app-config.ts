@@ -1,4 +1,4 @@
-import { readRuntimeEnv } from "@/app/core/env";
+import { readRuntimeEnv } from "@/core/env";
 
 export interface ApiEndpointsConfig {
   readonly authSession: string;
@@ -17,7 +17,7 @@ export interface StorageKeysConfig {
 
 /**
  * Application-wide singleton configuration service.
- * Stores static app constants and delegates all environment reads to src/app/core/env.ts.
+ * Stores static app constants and delegates all environment reads to src/core/env.ts.
  */
 export class AppConfigService {
   private static instance: AppConfigService | null = null;

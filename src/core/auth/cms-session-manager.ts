@@ -1,8 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import argon2 from "argon2";
 import type { NextRequest, NextResponse } from "next/server";
-import { getAppConfig } from "@/app/core/config/app-config";
-import { getPrismaService } from "@/app/core/services/prisma-service";
+import { getAppConfig } from "@/core/config/app-config";
+import { getPrismaService } from "@/core/services/prisma-service";
 
 const ARGON2_OPTIONS = {
   type: argon2.argon2id,
