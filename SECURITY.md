@@ -8,12 +8,12 @@
 
 ## 2. Validasi di Batas Luar (Boundary Input Validation — ISO 27001 A.8.26)
 Mengingat arsitektur ini menggunakan Hexagonal Architecture:
-* Setiap input yang melewati **Primary Ports** (dari UI atau Request HTTP) wajib divalidasi terlebih dahulu menggunakan validation schemas (Zod/ArkType) sebelum menyentuh Use Case. Hal ini mencegah serangan injeksi dan payload berbahaya.
-* Gunakan sanitasi string untuk mencegah Cross-Site Scripting (XSS) pada modul ulasan atau input deskripsi jasa/harga di CMS.
+* Setiap input yang melewati **Primary Ports** (dari UI, form inquiry sekolah, atau Request HTTP `/api/catalog` & `/api/inquiry`) wajib divalidasi terlebih dahulu menggunakan validation schemas (Zod `.strict()`) sebelum menyentuh Use Case. Hal ini mencegah serangan injeksi, *mass assignment*, dan payload berbahaya.
+* Gunakan sanitasi string untuk mencegah Cross-Site Scripting (XSS) pada input inquiry sekolah maupun deskripsi produk/jasa/harga di CMS.
 
 ## 3. Kontrol Akses & Autentikasi CMS (ISO 27001 A.5.15 & A.8.5)
-* Rute manajemen konten (`/cms` atau `/admin`) dan mutasi data (`POST`, `PUT`, `DELETE`) wajib dilindungi mekanisme otorisasi sesi yang ketat.
-* State management di level adapters (seperti context) tidak boleh menyimpan kredensial atau session tokens secara raw (gunakan `HttpOnly`, `Secure`, `SameSite=Strict` Cookies).
+* Rute manajemen konten (`/cms`), pembacaan inbox inquiry (`GET /api/inquiry`), dan seluruh mutasi data CMS (`POST`, `PUT`, `DELETE` pada `/api/catalog`, serta pembaruan status pada `/api/inquiry`) wajib dilindungi mekanisme otorisasi sesi yang ketat dengan hashing kata sandi **Argon2id** (`argon2`).
+* State management di level adapters (seperti context) tidak boleh menyimpan kredensial atau session tokens secara raw (gunakan `HttpOnly`, `Secure`, `SameSite=Strict` Cookies bertanda tangan HMAC-SHA256).
 
 ## 4. Pencegahan CSRF & XSS pada Next.js 16.4.6 (ISO 27001 A.8.28)
 * **Server Action / API Routes:** Amankan input dengan token CSRF atau verifikasi origin header pada mutasi data.

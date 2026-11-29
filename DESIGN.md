@@ -1,7 +1,7 @@
 # DESIGN & ARCHITECTURE SPECIFICATION
 
 ## 1. Desain Arsitektur (Hexagonal / Ports & Adapters)
-Modul otonom `catalog` atau `welcome` dibagi menjadi tiga layer:
+Setiap modul otonom (`catalog` dan `inquiry`) dibagi menjadi tiga layer:
 
 ```
                ┌────────────────────────────────────────────────────────┐
@@ -22,12 +22,13 @@ Modul otonom `catalog` atau `welcome` dibagi menjadi tiga layer:
                └────────────────────────────────────────────────────────┘
 ```
 
-* **Domain Layer:** Berisi cetak biru data (contoh: `ProductOverview`, `SchoolService`, `PricingPlan` entity, `Money` value object) dan aturan validasi domain. Tidak boleh mengimpor library luar selain utilitas TS standar.
-* **Application / Ports Layer:** Mendefinisikan apa yang bisa dilakukan sistem (contoh: `CreateCatalogItemUseCase`, `GetPublicCatalogUseCase`) dan Interface (Ports) untuk Database atau Service eksternal (contoh: `CatalogRepositoryPort`).
-* **Infrastructure Layer:** Implementasi konkret (Adapters). 
-  - `InMemoryCatalogAdapter` / `LocalStorageCatalogAdapter`: Implementasi DB lokal.
-  - `HttpCatalogAdapter`: Implementasi fetch ke backend api.
-  - UI (Next.js page & Components) dianggap sebagai adapter terluar yang memicu use case.
+* **Domain Layer:** Berisi cetak biru data (`ProductOverview`, `SchoolService`, `PricingPlan`, `Money` value object pada `catalog`; `SchoolInquiry` & `InquiryStatus` pada `inquiry`) dan aturan validasi domain murni. Tidak boleh mengimpor library luar selain utilitas TS standar.
+* **Application / Ports Layer:** Mendefinisikan apa yang bisa dilakukan sistem (`CreateCatalogItemUseCase`, `GetPublicCatalogUseCase`, `SubmitSchoolInquiryUseCase`, `UpdateInquiryStatusUseCase`) dan Interface (Ports) untuk Database atau Service eksternal (`CatalogRepositoryPort`, `InquiryRepositoryPort`, `AuditLoggerPort`).
+* **Infrastructure Layer:** Implementasi konkret (Adapters) yang mengonsumsi layanan singleton terpusat di `src/app/core/` (HTTP, Storage, Prisma, Logger) dan dilarang mengimpor dari `src/sections/` maupun rute/halaman `src/app/api` / `src/app/page`.
+  - `InMemoryCatalogAdapter` / `LocalStorageCatalogAdapter` / `InMemoryInquiryAdapter`: Implementasi penyimpanan lokal/demo.
+  - `PrismaCatalogAdapter` / `PrismaInquiryAdapter`: Implementasi PostgreSQL berbasis Prisma 7 (`@prisma/adapter-pg`).
+  - `HttpCatalogAdapter` / `HttpInquiryAdapter`: Implementasi komunikasi ke API Route (`/api/catalog`, `/api/inquiry`) via `HttpClient` core.
+  - UI (`src/sections/promotion`, `src/sections/cms`, & `src/app/`) dianggap sebagai adapter terluar yang memicu use case / HTTP ports.
 
 ## 2. Paradigma Antislop & Modern UI
 * **Antislop UI:** Mencegah pergeseran tata letak yang mengganggu (Layout shifts), membatasi transisi kasar, serta meniadakan pop-up instruksi yang berlebihan. Menggunakan skeleton loading yang presisi.

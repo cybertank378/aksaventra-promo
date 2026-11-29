@@ -7,7 +7,7 @@
 Setiap logika bisnis pengelolaan harga, validasi layanan sekolah, dan pemfilteran status konten CMS harus dijamin kebenarannya secara otomatis. Pengujian wajib mengikuti pola eksplisit **Triple A (`// Arrange`, `// Act`, `// Assert`)** dengan mencakup skenario **Positif** maupun **Negatif**.
 
 ## 2. Tujuan Pembuatan
-Membuat rangkaian unit test menggunakan Vitest untuk seluruh *Use Cases* dan *Domain Entities* pada modul `catalog` dan `welcome`.
+Membuat rangkaian unit test menggunakan Vitest untuk seluruh *Use Cases*, *Domain Entities*, dan *Adapters* pada modul otonom `catalog` dan `inquiry`.
 
 ## 3. Kebutuhan Teknis
 * **Struktur Komentar Wajib di Setiap Test Block:**

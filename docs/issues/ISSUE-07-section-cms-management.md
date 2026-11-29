@@ -14,6 +14,7 @@ Membangun section CMS otonom di `src/sections/cms/` yang diakses melalui rute `/
   * **Tab 1 — Manajemen Penjelasan Aplikasi Aksaventra:** Edit ringkasan produk, tagline, dan poin keunggulan utama yang tampil di landing page.
   * **Tab 2 — Manajemen Jasa Sekolah:** Tabel daftar layanan dengan pencarian cepat, tombol *Quick Toggle* status (`PUBLISHED` / `DRAFT`), serta modal form Tambah/Edit Jasa.
   * **Tab 3 — Manajemen Paket Harga:** Form pengaturan nama paket, harga (IDR), siklus penagihan, daftar benefit fitur, dan penanda *Recommended Badge*.
+  * **Tab 4 — Inbox Inquiry Sekolah:** Tabel daftar permintaan demo/konsultasi dari sekolah beserta filter & kontrol pembaruan status tindak lanjut (`NEW` | `CONTACTED` | `DEMO_SCHEDULED` | `CLOSED`).
 * **Prinsip Antislop UI pada CMS:**
   * Validasi form real-time sebelum submit.
   * Feedback status simpan/hapus yang non-intrusif dan konfirmasi penghapusan melalui `<Dialog>`.

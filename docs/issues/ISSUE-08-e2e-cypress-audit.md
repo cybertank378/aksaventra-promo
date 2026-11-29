@@ -19,8 +19,8 @@ Menulis skenario pengujian End-to-End pada `src/e2e/tests/app.cy.ts` dan menjala
   * Eksekusi audit keamanan mengacu pada `C:\Users\DELL\.gemini\antigravity\skills\iso27001-security-review\SKILL.md` meliputi validasi input API/CMS, proteksi akses `/cms`, pencegahan XSS/CSRF, keamanan HTTP headers, serta manajemen dependensi.
   * Melengkapi bukti verifikasi pada `.github/pull_request_template.md` dan `RELEASE_AUDIT_RECORD.md`.
 * **Audit Kepatuhan Arsitektur:**
-  * Verifikasi tidak ada *cross-import* ilegal antar section (`sections/promotion` tidak mengimpor dari `sections/cms`).
-  * Verifikasi `npx biome check .` dan `npm run build` berjalan bersih tanpa error.
+  * Verifikasi tidak ada *cross-import* ilegal antar modul (`modules/catalog` ↔ `modules/inquiry`), antar section (`sections/promotion` ↔ `sections/cms`), maupun impor dari `src/modules/` ke `src/sections/` atau `src/app/`.
+  * Verifikasi tidak ada sisa direktori/referensi `welcome`, serta `npx biome check .` dan `npm run build` berjalan bersih tanpa error.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
 - [ ] Seluruh skenario Cypress di `src/e2e/tests/app.cy.ts` lulus tanpa *flaky test*.
