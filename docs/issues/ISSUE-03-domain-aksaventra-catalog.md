@@ -10,17 +10,25 @@ Website promosi ini memiliki tiga pilar utama informasi yang perlu dikelola:
 3. **Skema Paket Harga (Pricing Tiers):** Paket *Starter Sekolah*, *Pro CBT Enterprise*, dan *Custom Yayasan/Dinas* (mendukung harga bulanan/tahunan serta fitur unggulan).
 
 ## 2. Tujuan Pembuatan
-Membangun modul otonom `src/modules/catalog/` (beserta modul pendukung `src/modules/welcome/`) yang berisi *Entities*, *Value Objects*, *Repository Ports*, dan *Use Cases* murni TypeScript tanpa ketergantungan framework.
+Membangun dua modul domain otonom: `src/modules/catalog/` dan `src/modules/inquiry/` yang berisi *Entities*, *Value Objects*, *Repository Ports*, dan *Use Cases* murni TypeScript tanpa ketergantungan framework.
 
 ## 3. Kebutuhan Teknis
-* **Domain Layer (`src/modules/catalog/domain/`):**
-  * Entity `ProductOverview`: Judul modul aplikasi Aksaventra, ringkasan arsitektur/keunggulan, ikon/ilustrasi, dan highlight fitur.
-  * Entity `SchoolService`: ID, nama jasa, kategori (`INSTALASI_SERVER`, `PELATIHAN_GURU`, `MIGRASI_BANK_SOAL`, `MAINTENANCE`), deskripsi singkat, estimasi durasi, dan status publikasi (`DRAFT` | `PUBLISHED`).
-  * Entity `PricingPlan`: ID, nama paket, target sekolah (misal: `< 300 siswa`, `Unlimited siswa`), harga IDR (Value Object `Money` yang mencegah nilai negatif), daftar fitur, dan flag `isPopular`.
-* **Application Layer (`src/modules/catalog/application/`):**
-  * Ports: `CatalogRepositoryPort`.
-  * Use Cases: `GetPublicCatalogUseCase` (hanya mengambil item berstatus `PUBLISHED`), `CreateCatalogItemUseCase`, `UpdateCatalogItemUseCase`, `DeleteCatalogItemUseCase`.
+* **Modul `catalog` (`src/modules/catalog/`):**
+  * **Domain Layer:**
+    * Entity `ProductOverview`: Judul modul aplikasi Aksaventra, tagline, ringkasan arsitektur/keunggulan, ikon/ilustrasi, highlight fitur, dan status publikasi (`DRAFT` | `PUBLISHED`).
+    * Entity `SchoolService`: ID, nama jasa, kategori (`INSTALASI_SERVER`, `PELATIHAN_GURU`, `MIGRASI_BANK_SOAL`, `MAINTENANCE`), deskripsi singkat, estimasi durasi, estimasi harga IDR (`Money`), dan status publikasi (`DRAFT` | `PUBLISHED`).
+    * Entity `PricingPlan`: ID, nama paket, target sekolah (misal: `< 300 siswa`, `Unlimited siswa`), harga IDR (Value Object `Money` yang mencegah nilai negatif), siklus penagihan, daftar fitur, flag `isPopular`, dan status publikasi.
+  * **Application Layer:**
+    * Ports: `CatalogRepositoryPort`, `AuditLoggerPort`.
+    * Use Cases: `GetPublicCatalogUseCase` (hanya mengambil item berstatus `PUBLISHED`), `GetAdminCatalogUseCase`, `CreateCatalogItemUseCase`, `UpdateCatalogItemUseCase`, `DeleteCatalogItemUseCase`.
+* **Modul `inquiry` (`src/modules/inquiry/`):**
+  * **Domain Layer:**
+    * Entity `SchoolInquiry`: ID referensi (`INQ-...`), nama sekolah, nama narahubung, email sekolah tervalidasi, nomor WhatsApp/telepon, perkiraan jumlah siswa, topik kebutuhan, catatan opsional, dan status tindak lanjut (`NEW` | `CONTACTED` | `DEMO_SCHEDULED` | `CLOSED`).
+  * **Application Layer:**
+    * Ports: `InquiryRepositoryPort`.
+    * Use Cases: `SubmitSchoolInquiryUseCase`, `ListSchoolInquiriesUseCase`, `UpdateInquiryStatusUseCase`.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
-- [ ] Nol impor dari `next/*`, `react`, atau library UI di dalam folder `domain/` dan `application/`.
-- [ ] Value Object `Money` menolak harga negatif atau format mata uang tidak valid di level domain.
+- [ ] Nol impor dari `next/*`, `react`, atau library UI di dalam folder `domain/` dan `application/` pada `catalog` dan `inquiry`.
+- [ ] Nol impor silang langsung antara `src/modules/catalog/` dan `src/modules/inquiry/`.
+- [ ] Value Object `Money` menolak harga negatif atau format mata uang tidak valid di level domain, dan `SchoolInquiry` memvalidasi kontak sekolah serta transisi status secara ketat.

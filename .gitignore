@@ -15,9 +15,10 @@ cypress/videos/
 cypress/screenshots/
 cypress/downloads/
 
-# TypeScript artifacts
+# TypeScript & Prisma generated artifacts
 *.tsbuildinfo
 next-env.d.ts
+src/generated/prisma/
 
 # Environment files (ISO 27001 A.8.31 - prevent secret leaks)
 .env

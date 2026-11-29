@@ -14,11 +14,11 @@ Membangun platform promosi jasa digital dan ekosistem aplikasi sekolah **Aksaven
 - **M1: Fondasi & Standardisasi**
   - Setup Repository (Next.js 16.4.6, TypeScript 7.0.2, TailwindCSS v4, Biome, Vitest, Cypress).
   - Integrasi atomic components dasar berbasis shadcn/ui tanpa Native HTML Component.
-- **M2: Core Domain & Module Katalog Aksaventra**
-  - Implementasi Hexagonal pada module `catalog` & `welcome`.
+- **M2: Core Domain & Module Katalog + Inquiry Aksaventra**
+  - Implementasi Hexagonal pada module otonom `catalog` & `inquiry`.
   - Integrasi Triple A (AAA) Positive & Negative Unit Testing.
-- **M3: Admin CMS & Content Management**
-  - Pembuatan module management/CMS untuk Create, Read, Update, Delete (CRUD) Penjelasan Aplikasi Aksaventra, Jasa Sekolah, dan Paket Harga.
+- **M3: Admin CMS & Content + Inquiry Management**
+  - Pembuatan section CMS untuk Create, Read, Update, Delete (CRUD) Penjelasan Aplikasi Aksaventra, Jasa Sekolah, Paket Harga, serta Inbox & tindak lanjut `inquiry` sekolah.
   - Form validation & adapter State Management.
 - **M4: UI Front-End & "Antislop" Integration**
   - Redesign interface sesuai standard modern & Antislop UI (fokus, micro-interactions, no distraction).
@@ -34,5 +34,5 @@ Setiap use-case dan adapter wajib lolos testing dengan metode Triple A (Arrange-
 
 ## 4. Otonomi Module & Section
 Struktur diatur sedemikian rupa agar:
-- `modules/welcome` dan `modules/catalog` tidak memiliki ketergantungan langsung. Komunikasi antar module hanya diizinkan melalui Public Interface/Ports.
-- `sections/` mengonsumsi adapter dan module masing-masing lewat custom React hooks khusus, sehingga jika salah satu section dihapus, section lain tetap berfungsi.
+- `modules/catalog` dan `modules/inquiry` tidak memiliki ketergantungan langsung. Komunikasi antar module hanya diizinkan melalui Public Interface/Ports.
+- `sections/promotion` dan `sections/cms` dilarang saling mengimpor; keduanya mengonsumsi adapter dan module masing-masing lewat custom React hooks khusus, sehingga jika salah satu section dihapus, section lain tetap berfungsi.

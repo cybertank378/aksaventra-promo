@@ -31,6 +31,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  serverExternalPackages: ["argon2", "pg", "@prisma/adapter-pg"],
   turbopack: {
     root: process.cwd(),
   },

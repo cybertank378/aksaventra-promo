@@ -15,7 +15,7 @@ Menyiapkan kerangka kerja Next.js 16.4.6 dengan TypeScript 7.0.2, TailwindCSS v4
   * Melarang penggunaan tipe `any` (`noExplicitAny: "error"`).
   * Melarang *barrel exports* (`index.ts` re-exports) untuk menjaga *tree-shaking* dan mencegah *circular dependency* antar modul otonom.
   * Melarang `dangerouslySetInnerHTML`.
-* **Isolasi Direktori:** Memastikan folder `src/modules/` tidak boleh mengimpor file apa pun dari `src/sections/` atau `src/app/`.
+* **Isolasi Direktori:** Memastikan folder `src/modules/` (hanya `catalog` & `inquiry`) tidak boleh mengimpor file apa pun dari `src/sections/` atau `src/app/`, serta melarang cross-import antara `catalog` ↔ `inquiry` maupun `sections/promotion` ↔ `sections/cms`.
 * **Governance & Template:** Menyertakan `.github/pull_request_template.md` dan `RELEASE_AUDIT_RECORD.md` di root repository.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)

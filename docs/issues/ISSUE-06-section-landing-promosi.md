@@ -7,7 +7,7 @@
 Pengunjung utama website ini adalah Kepala Sekolah, Wakil Kepala Bidang Kurikulum, Operator Sekolah, dan Pengurus Yayasan. Halaman depan harus mampu menjelaskan nilai guna aplikasi **Aksaventra** secara singkat, padat, dan meyakinkan dalam hitungan detik, sekaligus menampilkan katalog jasa pendukung serta transparansi paket harga.
 
 ## 2. Tujuan Pembuatan
-Membangun section UI otonom di `src/sections/promotion/` (dan `src/sections/welcome/`) yang mengonsumsi data dari modul katalog melalui *custom hooks* tanpa menyentuh detail infrastruktur secara langsung.
+Membangun section UI otonom di `src/sections/promotion/` yang mengonsumsi data dari modul `catalog` serta mengirimkan form konsultasi ke modul `inquiry` melalui *custom hooks* tanpa menyentuh detail infrastruktur secara langsung.
 
 ## 3. Kebutuhan Teknis
 * **Sub-Komponen Section (100% menggunakan Atomic Components dari `@/components/ui/`):**

@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum SchoolServiceCategory {
+  INSTALASI_SERVER
+  PELATIHAN_GURU
+  MIGRASI_BANK_SOAL
+  MAINTENANCE
+}
+
+enum BillingCycle {
+  TRIAL
+  BULANAN
+  SEMESTER
+  TAHUNAN
+  CUSTOM
+}
+
+enum CatalogAuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum CatalogItemKind {
+  PRODUCT
+  SERVICE
+  PRICING
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  DEMO_SCHEDULED
+  CLOSED
+}
+
+model ProductOverviewRecord {
+  id         String            @id
+  title      String
+  tagline    String
+  summary    String
+  iconKey    String
+  highlights String[]
+  status     PublicationStatus @default(PUBLISHED)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([status])
+  @@map("product_overviews")
+}
+
+model SchoolServiceRecord {
+  id                String                @id
+  name              String
+  category          SchoolServiceCategory
+  shortDescription  String
+  estimatedDuration String
+  priceAmount       Int
+  currency          String                @default("IDR")
+  status            PublicationStatus     @default(DRAFT)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([status, category])
+  @@map("school_services")
+}
+
+model PricingPlanRecord {
+  id           String            @id
+  name         String
+  schoolTarget String
+  description  String
+  priceAmount  Int
+  currency     String            @default("IDR")
+  billingCycle BillingCycle
+  features     String[]
+  isPopular    Boolean           @default(false)
+  status       PublicationStatus @default(PUBLISHED)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status])
+  @@map("pricing_plans")
+}
+
+model CatalogAuditLogRecord {
+  id             String             @id @default(cuid())
+  action         CatalogAuditAction
+  resourceKind   CatalogItemKind
+  resourceId     String
+  actorRole      String
+  previousStatus PublicationStatus?
+  nextStatus     PublicationStatus?
+  createdAt      DateTime           @default(now())
+
+  @@index([createdAt])
+  @@map("catalog_audit_logs")
+}
+
+model CmsAdminUserRecord {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CMS_ADMIN")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("cms_admin_users")
+}
+
+model SchoolInquiryRecord {
+  id           String        @id
+  schoolName   String
+  contactName  String
+  email        String
+  phone        String
+  studentCount String
+  topic        String
+  notes        String?
+  status       InquiryStatus @default(NEW)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@map("school_inquiries")
+}

@@ -15,6 +15,7 @@
       "!**/coverage",
       "!**/dist",
       "!**/cypress",
+      "!**/src/generated",
       "!**/next-env.d.ts",
       "!**/package-lock.json"
     ]
@@ -69,7 +70,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/modules/**"],
+      "includes": ["src/core/**"],
       "linter": {
         "rules": {
           "style": {
@@ -79,74 +80,25 @@
                 "patterns": [
                   {
                     "group": [
+                      "@/modules",
+                      "@/modules/**",
+                      "**/modules/**",
                       "@/sections",
                       "@/sections/**",
                       "**/sections/**",
+                      "@/components",
+                      "@/components/**",
+                      "**/components/**",
                       "@/app",
                       "@/app/**",
-                      "**/app/**"
+                      "**/app/**",
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "@radix-ui/**",
+                      "lucide-react"
                     ],
-                    "message": "Hexagonal Architecture violation: src/modules/ must never import from src/sections/ or src/app/."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/modules/catalog/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "@/modules/welcome",
-                      "@/modules/welcome/**",
-                      "**/modules/welcome/**",
-                      "@/sections",
-                      "@/sections/**",
-                      "**/sections/**",
-                      "@/app",
-                      "@/app/**",
-                      "**/app/**"
-                    ],
-                    "message": "Module Autonomy violation: src/modules/catalog must not import from sibling module welcome, sections, or app."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/modules/welcome/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "@/modules/catalog",
-                      "@/modules/catalog/**",
-                      "**/modules/catalog/**",
-                      "@/sections",
-                      "@/sections/**",
-                      "**/sections/**",
-                      "@/app",
-                      "@/app/**",
-                      "**/app/**"
-                    ],
-                    "message": "Module Autonomy violation: src/modules/welcome must not import from sibling module catalog, sections, or app."
+                    "message": "Core Isolation violation: src/core/ must never import from feature modules, sections, UI components, or src/app/."
                   }
                 ]
               }
@@ -172,6 +124,8 @@
                       "next",
                       "next/**",
                       "zod",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -180,13 +134,13 @@
                       "@/app",
                       "@/app/**",
                       "**/app/**",
-                      "@/modules/welcome",
-                      "@/modules/welcome/**",
-                      "**/modules/welcome/**",
+                      "@/modules/inquiry",
+                      "@/modules/inquiry/**",
+                      "**/modules/inquiry/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Pure Catalog Domain violation: domain/ must remain pure TypeScript with zero framework, UI, app, section, or sibling module imports."
+                    "message": "Pure Catalog Domain violation: domain/ must remain pure TypeScript with zero framework, core, UI, app, section, or sibling module imports."
                   }
                 ]
               }
@@ -211,6 +165,8 @@
                       "react-dom/**",
                       "next",
                       "next/**",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -219,13 +175,13 @@
                       "@/app",
                       "@/app/**",
                       "**/app/**",
-                      "@/modules/welcome",
-                      "@/modules/welcome/**",
-                      "**/modules/welcome/**",
+                      "@/modules/inquiry",
+                      "@/modules/inquiry/**",
+                      "**/modules/inquiry/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, UI components, sections, app, or sibling module welcome."
+                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling module inquiry."
                   }
                 ]
               }
@@ -235,7 +191,37 @@
       }
     },
     {
-      "includes": ["src/modules/welcome/domain/**"],
+      "includes": ["src/modules/catalog/infrastructure/**", "src/modules/catalog/tests/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/inquiry",
+                      "@/modules/inquiry/**",
+                      "**/modules/inquiry/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
+                    ],
+                    "message": "Hexagonal Architecture violation: src/modules/catalog must never import from src/sections/, src/app/, or sibling module inquiry."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/inquiry/domain/**"],
       "linter": {
         "rules": {
           "style": {
@@ -251,6 +237,8 @@
                       "next",
                       "next/**",
                       "zod",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -265,7 +253,7 @@
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Pure Welcome Domain violation: domain/ must remain pure TypeScript with zero framework, UI, app, section, or sibling module imports."
+                    "message": "Pure Inquiry Domain violation: domain/ must remain pure TypeScript with zero framework, core, UI, app, section, or sibling module imports."
                   }
                 ]
               }
@@ -275,7 +263,7 @@
       }
     },
     {
-      "includes": ["src/modules/welcome/application/**"],
+      "includes": ["src/modules/inquiry/application/**"],
       "linter": {
         "rules": {
           "style": {
@@ -290,6 +278,8 @@
                       "react-dom/**",
                       "next",
                       "next/**",
+                      "@/core",
+                      "@/core/**",
                       "@/components",
                       "@/components/**",
                       "@/sections",
@@ -304,7 +294,7 @@
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Welcome Application violation: application/ must not depend on Next.js, React, UI components, sections, app, or sibling module catalog."
+                    "message": "Inquiry Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling module catalog."
                   }
                 ]
               }
@@ -314,7 +304,7 @@
       }
     },
     {
-      "includes": ["src/sections/welcome/**"],
+      "includes": ["src/modules/inquiry/infrastructure/**", "src/modules/inquiry/tests/**"],
       "linter": {
         "rules": {
           "style": {
@@ -324,16 +314,17 @@
                 "patterns": [
                   {
                     "group": [
-                      "@/sections/promotion",
-                      "@/sections/promotion/**",
-                      "**/sections/promotion/**",
-                      "../promotion/**",
-                      "@/sections/cms",
-                      "@/sections/cms/**",
-                      "**/sections/cms/**",
-                      "../cms/**"
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
                     ],
-                    "message": "Section Autonomy violation: src/sections/welcome must not import from sibling sections."
+                    "message": "Hexagonal Architecture violation: src/modules/inquiry must never import from src/sections/, src/app/, or sibling module catalog."
                   }
                 ]
               }
@@ -353,16 +344,12 @@
                 "patterns": [
                   {
                     "group": [
-                      "@/sections/welcome",
-                      "@/sections/welcome/**",
-                      "**/sections/welcome/**",
-                      "../welcome/**",
                       "@/sections/cms",
                       "@/sections/cms/**",
                       "**/sections/cms/**",
                       "../cms/**"
                     ],
-                    "message": "Section Autonomy violation: src/sections/promotion must not import from sibling sections."
+                    "message": "Section Autonomy violation: src/sections/promotion must not import from sibling section cms."
                   }
                 ]
               }
@@ -382,16 +369,12 @@
                 "patterns": [
                   {
                     "group": [
-                      "@/sections/welcome",
-                      "@/sections/welcome/**",
-                      "**/sections/welcome/**",
-                      "../welcome/**",
                       "@/sections/promotion",
                       "@/sections/promotion/**",
                       "**/sections/promotion/**",
                       "../promotion/**"
                     ],
-                    "message": "Section Autonomy violation: src/sections/cms must not import from sibling sections."
+                    "message": "Section Autonomy violation: src/sections/cms must not import from sibling section promotion."
                   }
                 ]
               }
