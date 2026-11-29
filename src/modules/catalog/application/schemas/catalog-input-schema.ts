@@ -167,25 +167,7 @@ export const publicCatalogFilterSchema = z
   })
   .strict();
 
-export const schoolInquiryInputSchema = z
-  .object({
-    schoolName: safeShortTextSchema,
-    contactName: safeShortTextSchema,
-    email: z.string().trim().email("Alamat email sekolah tidak valid.").max(120),
-    phone: z
-      .string()
-      .trim()
-      .min(8, "Nomor WhatsApp/telepon minimal 8 digit.")
-      .max(20, "Nomor telepon maksimal 20 karakter.")
-      .regex(/^[0-9+\-\s()]+$/, "Nomor telepon hanya boleh berisi angka dan simbol +, -, ()."),
-    studentCount: z.string().trim().min(1, "Perkiraan jumlah siswa wajib dipilih.").max(60),
-    topic: safeShortTextSchema,
-    notes: z.string().trim().max(600).optional(),
-  })
-  .strict();
-
 export type CreateCatalogItemInput = z.infer<typeof createCatalogItemInputSchema>;
 export type UpdateCatalogItemInput = z.infer<typeof updateCatalogItemInputSchema>;
 export type DeleteCatalogItemInput = z.infer<typeof deleteCatalogItemInputSchema>;
 export type PublicCatalogFilter = z.infer<typeof publicCatalogFilterSchema>;
-export type SchoolInquiryInput = z.infer<typeof schoolInquiryInputSchema>;

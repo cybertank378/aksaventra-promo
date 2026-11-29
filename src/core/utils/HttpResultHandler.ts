@@ -23,7 +23,7 @@ function isCodedError(error: unknown): error is CodedErrorLike {
 }
 
 function resolveCodedErrorStatus(code: string): number {
-  if (code === "ITEM_NOT_FOUND" || code === "NOT_FOUND") {
+  if (code === "ITEM_NOT_FOUND" || code === "INQUIRY_NOT_FOUND" || code === "NOT_FOUND") {
     return 404;
   }
   if (code === "DUPLICATE_ID" || code === "CONFLICT") {
