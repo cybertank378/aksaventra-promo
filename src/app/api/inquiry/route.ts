@@ -1,12 +1,37 @@
-import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getCsrfGuard } from "@/core/auth/csrf-guard";
-import { ApiError } from "@/core/errors/ApiError";
 import { DomainError } from "@/core/errors/DomainError";
-import { getPrismaService } from "@/core/services/prisma-service";
 import { HttpResultHandler } from "@/core/utils/HttpResultHandler";
-import { schoolInquiryInputSchema } from "@/modules/catalog/application/schemas/catalog-input-schema";
-import { sanitizePlainText } from "@/modules/catalog/domain/text-sanitizer";
+import { ListSchoolInquiriesUseCase } from "@/modules/inquiry/application/use-cases/list-school-inquiries-use-case";
+import { SubmitSchoolInquiryUseCase } from "@/modules/inquiry/application/use-cases/submit-school-inquiry-use-case";
+import { UpdateInquiryStatusUseCase } from "@/modules/inquiry/application/use-cases/update-inquiry-status-use-case";
+import { toSchoolInquiryDTO } from "@/modules/inquiry/domain/school-inquiry";
+import { resolveInquiryRepository } from "@/modules/inquiry/infrastructure/inquiry-repository-factory";
+
+export async function GET(request: NextRequest) {
+  const session = getCmsSessionManager().verifySessionFromRequest(request);
+  if (!session) {
+    return HttpResultHandler.handleError(
+      DomainError.unauthorized("Autentikasi admin CMS diperlukan untuk melihat inbox inquiry."),
+    );
+  }
+
+  try {
+    const useCase = new ListSchoolInquiriesUseCase(resolveInquiryRepository());
+    const result = await useCase.execute();
+
+    return HttpResultHandler.jsonNoStore(
+      {
+        inquiries: result.inquiries.map(toSchoolInquiryDTO),
+        summary: result.summary,
+      },
+      200,
+    );
+  } catch (error) {
+    return HttpResultHandler.handleError(error);
+  }
+}
 
 export async function POST(request: NextRequest) {
   if (!getCsrfGuard().verifySameOrigin(request)) {
@@ -24,51 +49,42 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = schoolInquiryInputSchema.safeParse(body);
-  if (!parsed.success) {
-    return HttpResultHandler.handleError(
-      DomainError.badRequest(
-        parsed.error.issues[0]?.message ?? "Data formulir konsultasi tidak valid.",
-      ),
+  try {
+    const useCase = new SubmitSchoolInquiryUseCase(resolveInquiryRepository());
+    const created = await useCase.execute(body);
+
+    return HttpResultHandler.jsonNoStore(
+      {
+        referenceId: created.id,
+        topic: created.topic,
+        status: created.status,
+        receivedAt: created.createdAt,
+      },
+      201,
     );
+  } catch (error) {
+    return HttpResultHandler.handleError(error);
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  const auth = getCsrfGuard().authorizeCmsMutation(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
-  const referenceId = `INQ-${randomUUID().slice(0, 8).toUpperCase()}`;
-  const sanitizedSchoolName = sanitizePlainText(parsed.data.schoolName);
-  const sanitizedContactName = sanitizePlainText(parsed.data.contactName);
-  const sanitizedTopic = sanitizePlainText(parsed.data.topic);
-  const sanitizedNotes = parsed.data.notes ? sanitizePlainText(parsed.data.notes) : null;
-
-  const prisma = getPrismaService().getClient();
-  if (prisma) {
-    try {
-      await prisma.schoolInquiryRecord.create({
-        data: {
-          id: referenceId,
-          schoolName: sanitizedSchoolName,
-          contactName: sanitizedContactName,
-          email: parsed.data.email.trim().toLowerCase(),
-          phone: parsed.data.phone.trim(),
-          studentCount: sanitizePlainText(parsed.data.studentCount),
-          topic: sanitizedTopic,
-          notes: sanitizedNotes,
-          status: "NEW",
-        },
-      });
-    } catch {
-      return HttpResultHandler.handleError(
-        new ApiError("Gagal menyimpan permintaan konsultasi sekolah.", 500, "REPOSITORY_ERROR"),
-      );
-    }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return HttpResultHandler.handleError(DomainError.badRequest("Body JSON tidak valid."));
   }
 
-  return HttpResultHandler.jsonNoStore(
-    {
-      referenceId,
-      topic: sanitizedTopic,
-      status: "NEW",
-      receivedAt: new Date().toISOString(),
-    },
-    201,
-  );
+  try {
+    const useCase = new UpdateInquiryStatusUseCase(resolveInquiryRepository());
+    const updated = await useCase.execute(body);
+    return HttpResultHandler.jsonNoStore(toSchoolInquiryDTO(updated), 200);
+  } catch (error) {
+    return HttpResultHandler.handleError(error);
+  }
 }

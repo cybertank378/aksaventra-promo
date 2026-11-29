@@ -1,0 +1,175 @@
+import { describe, expect, it, vi } from "vitest";
+import type { InquiryRepositoryPort } from "@/modules/inquiry/application/ports/inquiry-repository-port";
+import { ListSchoolInquiriesUseCase } from "@/modules/inquiry/application/use-cases/list-school-inquiries-use-case";
+import { SubmitSchoolInquiryUseCase } from "@/modules/inquiry/application/use-cases/submit-school-inquiry-use-case";
+import { UpdateInquiryStatusUseCase } from "@/modules/inquiry/application/use-cases/update-inquiry-status-use-case";
+import { InquiryDomainError } from "@/modules/inquiry/domain/errors";
+import { InMemoryInquiryAdapter } from "@/modules/inquiry/infrastructure/adapters/in-memory-inquiry-adapter";
+import {
+  type InquiryPrismaClient,
+  PrismaInquiryAdapter,
+} from "@/modules/inquiry/infrastructure/adapters/prisma-inquiry-adapter";
+
+describe("Inquiry Autonomous Module (Triple A)", () => {
+  describe("Positive Scenarios", () => {
+    it("should submit a valid school inquiry, sanitize HTML tags, and assign NEW status", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter([]);
+      const useCase = new SubmitSchoolInquiryUseCase(repository);
+      const validPayload = {
+        schoolName: "<b>SMAN 1 Yogyakarta</b>",
+        contactName: "Budi Santoso",
+        email: "Admin@SMAN1Jogja.Sch.Id",
+        phone: "+62 812-3456-7890",
+        studentCount: "600 – 1.000 siswa",
+        topic: "Konsultasi Paket Sekolah Mandiri",
+        notes: "Jadwal demo <script>alert(1)</script> minggu depan.",
+      };
+
+      // Act
+      const created = await useCase.execute(validPayload);
+
+      // Assert
+      expect(created.id.startsWith("INQ-")).toBe(true);
+      expect(created.schoolName).toBe("SMAN 1 Yogyakarta");
+      expect(created.email).toBe("admin@sman1jogja.sch.id");
+      expect(created.notes).not.toContain("<script>");
+      expect(created.status).toBe("NEW");
+      expect(await repository.findById(created.id)).not.toBeNull();
+    });
+
+    it("should list school inquiries sorted newest-first with accurate status summary counts", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter();
+      const useCase = new ListSchoolInquiriesUseCase(repository);
+
+      // Act
+      const result = await useCase.execute();
+
+      // Assert
+      expect(result.summary.total).toBe(2);
+      expect(result.summary.newCount).toBe(1);
+      expect(result.summary.demoScheduledCount).toBe(1);
+      expect(result.inquiries[0]?.id).toBe("INQ-SMAN4BDG");
+    });
+
+    it("should update an existing inquiry status from NEW to CONTACTED", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter();
+      const useCase = new UpdateInquiryStatusUseCase(repository);
+
+      // Act
+      const updated = await useCase.execute({
+        id: "INQ-SMAN4BDG",
+        status: "CONTACTED",
+      });
+
+      // Assert
+      expect(updated.status).toBe("CONTACTED");
+      const persisted = await repository.findById("INQ-SMAN4BDG");
+      expect(persisted?.status).toBe("CONTACTED");
+    });
+
+    it("should hydrate inquiries from PrismaInquiryAdapter using parameterized calls", async () => {
+      // Arrange
+      const now = new Date("2026-04-02T10:00:00.000Z");
+      const prismaMock: InquiryPrismaClient = {
+        schoolInquiryRecord: {
+          findMany: vi.fn().mockResolvedValue([
+            {
+              id: "INQ-PRISMA1",
+              schoolName: "SMK Bina Bangsa",
+              contactName: "Siti Rahma",
+              email: "info@smkbinabangsa.sch.id",
+              phone: "081234567890",
+              studentCount: "300 – 600 siswa",
+              topic: "Instalasi Server CBT",
+              notes: null,
+              status: "NEW",
+              createdAt: now,
+              updatedAt: now,
+            },
+          ]),
+          findUnique: vi.fn().mockResolvedValue(null),
+          upsert: vi.fn(),
+        },
+      };
+      const adapter = new PrismaInquiryAdapter(prismaMock);
+
+      // Act
+      const rows = await adapter.findAll();
+
+      // Assert
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.schoolName).toBe("SMK Bina Bangsa");
+      expect(rows[0]?.status).toBe("NEW");
+    });
+  });
+
+  describe("Negative Scenarios", () => {
+    it("should reject school inquiry with invalid email, short phone, or mass-assignment fields", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter([]);
+      const useCase = new SubmitSchoolInquiryUseCase(repository);
+      const badEmailInput = {
+        schoolName: "SMP Harapan",
+        contactName: "Ahmad",
+        email: "bukan-email",
+        phone: "08123456789",
+        studentCount: "< 300 siswa",
+        topic: "Uji Coba",
+      };
+      const massAssignmentInput = {
+        schoolName: "SMP Harapan",
+        contactName: "Ahmad",
+        email: "ahmad@smpharapan.sch.id",
+        phone: "08123456789",
+        studentCount: "< 300 siswa",
+        topic: "Uji Coba",
+        status: "CLOSED",
+      };
+
+      // Act
+      const badEmailCall = useCase.execute(badEmailInput);
+      const massAssignCall = useCase.execute(massAssignmentInput);
+
+      // Assert
+      await expect(badEmailCall).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+      await expect(massAssignCall).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    });
+
+    it("should throw INQUIRY_NOT_FOUND when updating status of a non-existent inquiry ID", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter([]);
+      const useCase = new UpdateInquiryStatusUseCase(repository);
+
+      // Act
+      const act = () => useCase.execute({ id: "INQ-UNKNOWN", status: "CLOSED" });
+
+      // Assert
+      await expect(act()).rejects.toThrowError(InquiryDomainError);
+      await expect(act()).rejects.toMatchObject({ code: "INQUIRY_NOT_FOUND" });
+    });
+
+    it("should wrap storage outage gracefully into REPOSITORY_ERROR without leaking internal error", async () => {
+      // Arrange
+      const failingRepo: InquiryRepositoryPort = {
+        findAll: vi.fn().mockRejectedValue(new Error("ECONNREFUSED pg://10.0.0.8")),
+        findById: vi.fn().mockRejectedValue(new Error("DB timeout")),
+        save: vi.fn().mockRejectedValue(new Error("DB timeout")),
+      };
+      const useCase = new ListSchoolInquiriesUseCase(failingRepo);
+
+      // Act
+      const act = () => useCase.execute();
+
+      // Assert
+      await expect(act()).rejects.toMatchObject({ code: "REPOSITORY_ERROR" });
+      try {
+        await act();
+      } catch (error) {
+        expect((error as InquiryDomainError).message).not.toContain("10.0.0.8");
+      }
+    });
+  });
+});
