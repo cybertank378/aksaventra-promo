@@ -96,7 +96,107 @@
       }
     },
     {
-      "includes": ["src/modules/*/domain/**", "src/modules/*/application/**"],
+      "includes": ["src/modules/catalog/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/welcome",
+                      "@/modules/welcome/**",
+                      "**/modules/welcome/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
+                    ],
+                    "message": "Module Autonomy violation: src/modules/catalog must not import from sibling module welcome, sections, or app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/welcome/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
+                    ],
+                    "message": "Module Autonomy violation: src/modules/welcome must not import from sibling module catalog, sections, or app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/catalog/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "next",
+                      "next/**",
+                      "zod",
+                      "@/components",
+                      "@/components/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**",
+                      "@/modules/welcome",
+                      "@/modules/welcome/**",
+                      "**/modules/welcome/**",
+                      "@radix-ui/**",
+                      "lucide-react"
+                    ],
+                    "message": "Pure Catalog Domain violation: domain/ must remain pure TypeScript with zero framework, UI, app, section, or sibling module imports."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/catalog/application/**"],
       "linter": {
         "rules": {
           "style": {
@@ -115,12 +215,96 @@
                       "@/components/**",
                       "@/sections",
                       "@/sections/**",
+                      "**/sections/**",
                       "@/app",
                       "@/app/**",
+                      "**/app/**",
+                      "@/modules/welcome",
+                      "@/modules/welcome/**",
+                      "**/modules/welcome/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Pure Core Domain/Application violation: domain/ and application/ must not depend on Next.js, React, UI components, or sections."
+                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, UI components, sections, app, or sibling module welcome."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/welcome/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "next",
+                      "next/**",
+                      "zod",
+                      "@/components",
+                      "@/components/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**",
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@radix-ui/**",
+                      "lucide-react"
+                    ],
+                    "message": "Pure Welcome Domain violation: domain/ must remain pure TypeScript with zero framework, UI, app, section, or sibling module imports."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/modules/welcome/application/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "next",
+                      "next/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**",
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@radix-ui/**",
+                      "lucide-react"
+                    ],
+                    "message": "Welcome Application violation: application/ must not depend on Next.js, React, UI components, sections, app, or sibling module catalog."
                   }
                 ]
               }
