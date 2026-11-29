@@ -1,0 +1,41 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@theme",
+      "description": "TailwindCSS v4 directive for defining custom design tokens (colors, fonts, spacing, breakpoints)."
+    },
+    {
+      "name": "@utility",
+      "description": "TailwindCSS v4 directive for registering custom utility classes."
+    },
+    {
+      "name": "@variant",
+      "description": "TailwindCSS v4 directive for applying Tailwind variants inside custom CSS."
+    },
+    {
+      "name": "@custom-variant",
+      "description": "TailwindCSS v4 directive for defining custom selector variants."
+    },
+    {
+      "name": "@source",
+      "description": "TailwindCSS v4 directive for explicitly registering source files for class scanning."
+    },
+    {
+      "name": "@plugin",
+      "description": "TailwindCSS v4 directive for loading JavaScript plugins."
+    },
+    {
+      "name": "@reference",
+      "description": "TailwindCSS v4 directive for referencing theme variables and utilities in CSS modules."
+    },
+    {
+      "name": "@apply",
+      "description": "TailwindCSS directive for inlining utility classes into custom CSS rules."
+    },
+    {
+      "name": "@config",
+      "description": "TailwindCSS v4 directive for loading a legacy JavaScript configuration file."
+    }
+  ]
+}
