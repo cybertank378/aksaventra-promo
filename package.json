@@ -18,7 +18,7 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "node --experimental-strip-types prisma/seed.ts",
+    "db:seed": "node prisma/run-seed.mjs",
     "audit:security": "npm audit --audit-level=high"
   },
   "overrides": {

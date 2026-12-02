@@ -41,6 +41,7 @@ export class PrismaService {
         connectionString,
         max: 10,
         idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 2_500,
       });
       const adapter = new PrismaPg(pool);
       this.pool = pool;

@@ -1,8 +1,19 @@
+import { existsSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import argon2 from "argon2";
 import { Pool } from "pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { createInitialCatalogSeed } from "../src/modules/catalog/infrastructure/seed/catalog-seed-data";
+import { createInitialInquirySeed } from "../src/modules/inquiry/infrastructure/seed/inquiry-seed-data";
+
+function loadEnvIfPresent(filePath: string): void {
+  if (existsSync(filePath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(filePath);
+  }
+}
+
+loadEnvIfPresent(".env.local");
+loadEnvIfPresent(".env");
 
 async function seedDatabase(): Promise<void> {
   const connectionString = process.env.DATABASE_URL?.trim();
@@ -90,6 +101,28 @@ async function seedDatabase(): Promise<void> {
           features: [...plan.features],
           isPopular: plan.isPopular,
           status: plan.status,
+        },
+      });
+    }
+
+    const inquirySeed = createInitialInquirySeed();
+    for (const inquiry of inquirySeed) {
+      await prisma.schoolInquiryRecord.upsert({
+        where: { id: inquiry.id },
+        create: {
+          id: inquiry.id,
+          schoolName: inquiry.schoolName,
+          contactName: inquiry.contactName,
+          email: inquiry.email,
+          phone: inquiry.phone,
+          studentCount: inquiry.studentCount,
+          topic: inquiry.topic,
+          notes: inquiry.notes,
+          status: inquiry.status,
+        },
+        update: {
+          status: inquiry.status,
+          notes: inquiry.notes,
         },
       });
     }
