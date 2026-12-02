@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
 import {
+  ALLOWED_INQUIRY_TRANSITIONS,
   INQUIRY_STATUS_LABELS,
   INQUIRY_STATUSES,
   type InquiryStatus,
@@ -180,7 +181,12 @@ export function CmsInquiriesTab() {
                         <Select
                           aria-label={`Ubah status inquiry ${inquiry.schoolName}`}
                           value={inquiry.status}
-                          disabled={isMutating}
+                          disabled={isMutating || inquiry.status === "CLOSED"}
+                          helperText={
+                            inquiry.status === "CLOSED"
+                              ? "Status final: inquiry sudah selesai."
+                              : undefined
+                          }
                           data-testid={`cms-inquiry-status-select-${inquiry.id}`}
                           onChange={(event) => {
                             void updateInquiryStatus(
@@ -189,7 +195,7 @@ export function CmsInquiriesTab() {
                             );
                           }}
                         >
-                          {INQUIRY_STATUSES.map((status) => (
+                          {ALLOWED_INQUIRY_TRANSITIONS[inquiry.status].map((status) => (
                             <SelectOption key={status} value={status}>
                               {INQUIRY_STATUS_LABELS[status]}
                             </SelectOption>

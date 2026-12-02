@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Box } from "@/components/ui/box";
 import type { CatalogSnapshotDTO } from "@/modules/catalog/domain/catalog-snapshot";
 import { HeroAksaventraSection } from "@/sections/promotion/components/hero-aksaventra-section";
@@ -17,9 +18,19 @@ export interface PromotionLandingSectionProps {
 }
 
 export function PromotionLandingSection({ initialCatalog }: PromotionLandingSectionProps) {
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
   return (
     <PromotionProvider initialCatalog={initialCatalog}>
-      <Box className="flex min-h-screen flex-col bg-background">
+      <Box
+        data-testid="promotion-landing"
+        data-hydrated={isHydrated ? "true" : "false"}
+        className="flex min-h-screen flex-col bg-background"
+      >
         <PromotionNavbar />
         <Box as="main" className="flex-1">
           <HeroAksaventraSection />

@@ -4,7 +4,7 @@ import { CmsDashboardSection } from "@/sections/cms/components/cms-dashboard-sec
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "CMS Admin — Aksaventra",
+  title: "CMS Admin | Aksaventra",
   description:
     "Panel pengelolaan konten produk Aksaventra, katalog jasa sekolah, skema paket harga, dan inbox inquiry sekolah.",
   robots: {

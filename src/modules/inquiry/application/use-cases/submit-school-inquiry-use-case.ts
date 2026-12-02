@@ -1,3 +1,4 @@
+import type { InquiryAuditLoggerPort } from "@/modules/inquiry/application/ports/inquiry-audit-logger-port";
 import type { InquiryRepositoryPort } from "@/modules/inquiry/application/ports/inquiry-repository-port";
 import { submitSchoolInquirySchema } from "@/modules/inquiry/application/schemas/inquiry-input-schema";
 import { InquiryDomainError } from "@/modules/inquiry/domain/errors";
@@ -12,7 +13,10 @@ function generateInquiryReferenceId(): string {
 }
 
 export class SubmitSchoolInquiryUseCase {
-  constructor(private readonly repository: InquiryRepositoryPort) {}
+  constructor(
+    private readonly repository: InquiryRepositoryPort,
+    private readonly auditLogger?: InquiryAuditLoggerPort,
+  ) {}
 
   public async execute(rawInput: unknown): Promise<SchoolInquiry> {
     const parsed = submitSchoolInquirySchema.safeParse(rawInput);
@@ -39,13 +43,24 @@ export class SubmitSchoolInquiryUseCase {
       updatedAt: now,
     });
 
+    let saved: SchoolInquiry;
     try {
-      return await this.repository.save(inquiry);
+      saved = await this.repository.save(inquiry);
     } catch {
       throw new InquiryDomainError(
         "REPOSITORY_ERROR",
         "Gagal menyimpan permintaan konsultasi sekolah.",
       );
     }
+
+    await this.auditLogger?.record({
+      action: "SUBMIT",
+      inquiryId: saved.id,
+      actorRole: "PUBLIC_VISITOR",
+      nextStatus: saved.status,
+      timestamp: now,
+    });
+
+    return saved;
   }
 }

@@ -11,6 +11,15 @@ export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = {
   CLOSED: "Selesai",
 };
 
+export const ALLOWED_INQUIRY_TRANSITIONS: Readonly<
+  Record<InquiryStatus, readonly InquiryStatus[]>
+> = {
+  NEW: ["NEW", "CONTACTED", "DEMO_SCHEDULED", "CLOSED"],
+  CONTACTED: ["CONTACTED", "DEMO_SCHEDULED", "CLOSED"],
+  DEMO_SCHEDULED: ["CONTACTED", "DEMO_SCHEDULED", "CLOSED"],
+  CLOSED: ["CLOSED"],
+};
+
 export function isInquiryStatus(value: string): value is InquiryStatus {
   return (INQUIRY_STATUSES as readonly string[]).includes(value);
 }
@@ -23,4 +32,21 @@ export function assertInquiryStatus(value: string): InquiryStatus {
     );
   }
   return value;
+}
+
+export function canTransitionInquiryStatus(current: InquiryStatus, next: InquiryStatus): boolean {
+  return ALLOWED_INQUIRY_TRANSITIONS[current].includes(next);
+}
+
+export function assertInquiryStatusTransition(
+  current: InquiryStatus,
+  next: InquiryStatus,
+): InquiryStatus {
+  if (!canTransitionInquiryStatus(current, next)) {
+    throw new InquiryDomainError(
+      "INVALID_STATUS_TRANSITION",
+      `Transisi status inquiry dari "${current}" ke "${next}" tidak diizinkan.`,
+    );
+  }
+  return next;
 }

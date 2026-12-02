@@ -26,8 +26,8 @@ export function PromotionFooter() {
               </Flex>
               <Typography variant="caption" tone="inverseMuted">
                 Ekosistem aplikasi ujian berbasis komputer (CBT Proctoring), Portable Exam Engine
-                offline-first, integrasi Moodle LMS, dan layanan implementasi IT pendidikan
-                berstandar ISO/IEC 27001.
+                offline-first, integrasi Moodle LMS, dan layanan implementasi IT untuk sekolah dan
+                yayasan pendidikan.
               </Typography>
             </Flex>
 
@@ -54,7 +54,7 @@ export function PromotionFooter() {
               © 2026 Aksaventra EdTech. Seluruh hak cipta dilindungi.
             </Typography>
             <Typography variant="caption" tone="inverseMuted">
-              Hexagonal Architecture · Single Source Atomic UI · ISO 27001 Aligned
+              Aksaventra CBT Proctoring · Portable Exam Engine · LMS Sync
             </Typography>
           </Flex>
         </Flex>

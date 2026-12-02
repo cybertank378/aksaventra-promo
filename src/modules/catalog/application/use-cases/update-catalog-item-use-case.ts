@@ -14,6 +14,13 @@ export class UpdateCatalogItemUseCase {
   ) {}
 
   public async execute(rawInput: unknown, actorRole = "CMS_ADMIN"): Promise<CatalogItem> {
+    if (actorRole !== "CMS_ADMIN") {
+      throw new CatalogDomainError(
+        "FORBIDDEN",
+        "Hanya administrator CMS_ADMIN yang berwenang memperbarui item katalog.",
+      );
+    }
+
     const parsed = updateCatalogItemInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       const message = parsed.error.issues[0]?.message ?? "Data pembaruan katalog tidak valid.";

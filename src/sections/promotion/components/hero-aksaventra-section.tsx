@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, ShieldCheck, WifiOff, Zap } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, CheckCircle2, MonitorCheck, ShieldCheck, WifiOff } from "lucide-react";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -11,33 +10,34 @@ import { AppLink } from "@/components/ui/link";
 import { Typography } from "@/components/ui/typography";
 import { usePromotionContext } from "@/sections/promotion/context/promotion-context";
 
-const HERO_METRICS = [
+const ARCHITECTURE_PILLARS = [
   {
     id: "concurrent-exam",
-    value: "2.000+",
-    label: "Zero Lag Concurrent Exam",
-    detail: "Peserta ujian serentak stabil tanpa beban server berlebih",
-    icon: Zap,
+    tag: "Zero-Lag CBT",
+    label: "Concurrent Exam Engine",
+    detail: "Arsitektur klien ringan yang siap menampung ujian serentak di laboratorium sekolah",
+    icon: MonitorCheck,
   },
   {
     id: "offline-first",
-    value: "100% LAN",
-    label: "Offline-First Engine",
-    detail: "Tetap berjalan penuh di jaringan lokal tanpa internet",
+    tag: "Offline-First",
+    label: "Portable LAN Engine",
+    detail:
+      "Tetap beroperasi penuh di jaringan lokal sekolah tanpa bergantung pada internet publik",
     icon: WifiOff,
   },
   {
     id: "proctoring-integrity",
-    value: "99,9%",
-    label: "Integritas Asesmen",
-    detail: "Anti-cheat browser, kunci layar, & autosave jawaban berkala",
+    tag: "Proctoring",
+    label: "Kontrol Integritas Ujian",
+    detail: "Penguncian jendela ujian, catatan aktivitas pengawas, dan autosave jawaban berkala",
     icon: ShieldCheck,
   },
   {
     id: "lms-ready",
-    value: "< 15 mnt",
-    label: "Integrasi Moodle LMS",
-    detail: "Sinkronisasi kelas, soal HOTS/AKM, dan rekap nilai otomatis",
+    tag: "Moodle Sync",
+    label: "Integrasi LMS Sekolah",
+    detail: "Sinkronisasi rombongan belajar, impor bank soal HOTS/AKM, dan rekap nilai otomatis",
     icon: CheckCircle2,
   },
 ] as const;
@@ -46,24 +46,20 @@ export function HeroAksaventraSection() {
   const { openInquiryModal } = usePromotionContext();
 
   return (
-    <Box as="section" data-testid="hero-section" className="bg-surface-dark py-14 sm:py-20">
+    <Box
+      as="section"
+      data-testid="hero-section"
+      className="bg-surface-dark py-12 sm:py-16 lg:py-20"
+    >
       <Container size="xl">
         <Flex direction="col" gap="xl">
           <Flex direction="col" gap="md" className="max-w-3xl">
-            <Flex align="center" gap="sm" wrap="wrap">
-              <Badge variant="darkSubtle">
-                <ShieldCheck className="size-3.5" aria-hidden="true" />
-                Ekosistem Ujian &amp; Digitalisasi Sekolah
-              </Badge>
-              <Badge variant="success">ISO 27001 Aligned Architecture</Badge>
-            </Flex>
-
             <Typography variant="h1" tone="inverse">
               Selenggarakan Ujian Sekolah Tanpa Lag, Aman, dan Siap Offline dengan Aksaventra
             </Typography>
 
             <Typography variant="lead" tone="inverseMuted">
-              Satu platform terpadu untuk Kepala Sekolah, Wakasek Kurikulum, dan Operator:
+              Satu ekosistem terpadu untuk Kepala Sekolah, Wakasek Kurikulum, dan Operator:
               Aksaventra CBT Proctoring, Portable Exam Engine berbasis LAN, integrasi Moodle LMS,
               hingga pendampingan teknis sekolah secara transparan.
             </Typography>
@@ -91,25 +87,25 @@ export function HeroAksaventraSection() {
           </Flex>
 
           <Grid cols={4} gap="sm">
-            {HERO_METRICS.map((metric) => {
-              const Icon = metric.icon;
+            {ARCHITECTURE_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
               return (
                 <Box
-                  key={metric.id}
+                  key={pillar.id}
                   className="rounded-xl border border-slate-700/80 bg-surface-dark-elevated p-5"
                 >
                   <Flex direction="col" gap="xs">
                     <Flex align="center" justify="between" gap="sm">
-                      <Typography variant="h3" tone="inverse" className="font-bold">
-                        {metric.value}
+                      <Typography variant="h4" tone="inverse" className="font-bold">
+                        {pillar.tag}
                       </Typography>
                       <Icon className="size-5 text-indigo-300" aria-hidden="true" />
                     </Flex>
                     <Typography variant="body" tone="inverse" className="font-semibold">
-                      {metric.label}
+                      {pillar.label}
                     </Typography>
                     <Typography variant="caption" tone="inverseMuted">
-                      {metric.detail}
+                      {pillar.detail}
                     </Typography>
                   </Flex>
                 </Box>

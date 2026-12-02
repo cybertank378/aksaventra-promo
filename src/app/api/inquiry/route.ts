@@ -7,7 +7,10 @@ import { ListSchoolInquiriesUseCase } from "@/modules/inquiry/application/use-ca
 import { SubmitSchoolInquiryUseCase } from "@/modules/inquiry/application/use-cases/submit-school-inquiry-use-case";
 import { UpdateInquiryStatusUseCase } from "@/modules/inquiry/application/use-cases/update-inquiry-status-use-case";
 import { toSchoolInquiryDTO } from "@/modules/inquiry/domain/school-inquiry";
-import { resolveInquiryRepository } from "@/modules/inquiry/infrastructure/inquiry-repository-factory";
+import {
+  resolveInquiryAuditLogger,
+  resolveInquiryRepository,
+} from "@/modules/inquiry/infrastructure/inquiry-repository-factory";
 
 export async function GET(request: NextRequest) {
   const session = getCmsSessionManager().verifySessionFromRequest(request);
@@ -50,7 +53,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const useCase = new SubmitSchoolInquiryUseCase(resolveInquiryRepository());
+    const useCase = new SubmitSchoolInquiryUseCase(
+      resolveInquiryRepository(),
+      resolveInquiryAuditLogger(),
+    );
     const created = await useCase.execute(body);
 
     return HttpResultHandler.jsonNoStore(
@@ -81,8 +87,11 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const useCase = new UpdateInquiryStatusUseCase(resolveInquiryRepository());
-    const updated = await useCase.execute(body);
+    const useCase = new UpdateInquiryStatusUseCase(
+      resolveInquiryRepository(),
+      resolveInquiryAuditLogger(),
+    );
+    const updated = await useCase.execute(body, auth.session.role);
     return HttpResultHandler.jsonNoStore(toSchoolInquiryDTO(updated), 200);
   } catch (error) {
     return HttpResultHandler.handleError(error);
