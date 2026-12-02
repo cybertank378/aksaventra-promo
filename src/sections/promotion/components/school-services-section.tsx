@@ -60,23 +60,25 @@ export function SchoolServicesSection() {
       as="section"
       id="jasa"
       data-testid="school-services-section"
-      className="bg-background py-16 sm:py-20"
+      className="border-b border-slate-200 bg-background py-16 sm:py-20 lg:py-24"
     >
       <Container size="xl">
         <Flex direction="col" gap="xl">
           <Flex direction="col" gap="xs" className="max-w-2xl">
-            <Badge variant="secondary" className="w-fit">
+            <Typography variant="caption" tone="primary" className="font-semibold">
               Layanan Implementasi Sekolah
-            </Badge>
-            <Typography variant="h2">Katalog Jasa &amp; Pendampingan IT Sekolah</Typography>
-            <Typography variant="muted">
+            </Typography>
+            <Typography variant="h2" className="tracking-tight text-slate-900">
+              Katalog Jasa &amp; Pendampingan IT Sekolah
+            </Typography>
+            <Typography variant="muted" className="text-slate-600">
               Didampingi langsung oleh engineer pendidikan berpengalaman, mulai dari instalasi
               server ujian lokal/cloud, konversi soal HOTS/AKM, hingga pelatihan operator sekolah.
             </Typography>
           </Flex>
 
-          <Card className="p-4 sm:p-5">
-            <Flex direction="col" gap="md">
+          <Flex direction="col" gap="md">
+            <Box className="w-fit max-w-full rounded-xl bg-slate-100 p-1">
               <Flex
                 align="center"
                 gap="xs"
@@ -90,9 +92,14 @@ export function SchoolServicesSection() {
                     <Button
                       key={option.value}
                       size="sm"
-                      variant={isActive ? "default" : "outline"}
+                      variant="ghost"
                       aria-pressed={isActive}
                       data-testid={`category-filter-${option.value}`}
+                      className={
+                        isActive
+                          ? "rounded-lg bg-white text-slate-900 shadow-xs hover:bg-white"
+                          : "rounded-lg bg-transparent text-slate-600 hover:bg-slate-200/60 hover:text-slate-900"
+                      }
                       onClick={() => setSelectedCategory(option.value)}
                     >
                       {option.label}
@@ -100,38 +107,37 @@ export function SchoolServicesSection() {
                   );
                 })}
               </Flex>
+            </Box>
 
-              <Grid cols={2} gap="sm">
-                <Box className="relative">
-                  <Input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Cari layanan (misal: Server, HOTS/AKM, Workshop)..."
-                    aria-label="Cari layanan sekolah"
-                    data-testid="service-search-input"
-                  />
-                </Box>
+            <Grid cols={2} gap="sm">
+              <Box className="relative">
+                <Input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Cari layanan (misal: Server, HOTS/AKM, Workshop)..."
+                  aria-label="Cari layanan sekolah"
+                  data-testid="service-search-input"
+                  className="border-slate-200 bg-white"
+                />
+              </Box>
 
-                <Flex align="center" gap="sm">
-                  <SlidersHorizontal
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <Select
-                    aria-label="Urutkan layanan"
-                    data-testid="service-sort-select"
-                    value={sortOrder}
-                    onChange={(event) => setSortOrder(event.target.value as ServiceSortOrder)}
-                  >
-                    <SelectOption value="default">Urutan Rekomendasi</SelectOption>
-                    <SelectOption value="price-asc">Estimasi Biaya: Terendah</SelectOption>
-                    <SelectOption value="price-desc">Estimasi Biaya: Tertinggi</SelectOption>
-                  </Select>
-                </Flex>
-              </Grid>
-            </Flex>
-          </Card>
+              <Flex align="center" gap="sm">
+                <SlidersHorizontal className="size-4 shrink-0 text-slate-600" aria-hidden="true" />
+                <Select
+                  aria-label="Urutkan layanan"
+                  data-testid="service-sort-select"
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value as ServiceSortOrder)}
+                  className="border-slate-200 bg-white"
+                >
+                  <SelectOption value="default">Urutan Rekomendasi</SelectOption>
+                  <SelectOption value="price-asc">Estimasi Biaya: Terendah</SelectOption>
+                  <SelectOption value="price-desc">Estimasi Biaya: Tertinggi</SelectOption>
+                </Select>
+              </Flex>
+            </Grid>
+          </Flex>
 
           {errorMessage ? (
             <Alert variant="destructive">
@@ -146,17 +152,19 @@ export function SchoolServicesSection() {
             </Alert>
           ) : isLoading ? (
             <Grid cols={2} gap="md">
-              <CardSkeleton className="min-h-60" />
-              <CardSkeleton className="min-h-60" />
-              <CardSkeleton className="min-h-60" />
-              <CardSkeleton className="min-h-60" />
+              <CardSkeleton className="min-h-64" />
+              <CardSkeleton className="min-h-64" />
+              <CardSkeleton className="min-h-64" />
+              <CardSkeleton className="min-h-64" />
             </Grid>
           ) : filteredServices.length === 0 ? (
-            <Card className="p-8">
+            <Card className="rounded-2xl border-slate-200 bg-slate-50/70 p-8 shadow-none">
               <Flex direction="col" align="center" gap="sm" className="text-center">
-                <Search className="size-8 text-muted-foreground" aria-hidden="true" />
-                <Typography variant="h4">Layanan Tidak Ditemukan</Typography>
-                <Typography variant="muted" className="max-w-md">
+                <Search className="size-8 text-slate-600" aria-hidden="true" />
+                <Typography variant="h4" className="text-slate-900">
+                  Layanan Tidak Ditemukan
+                </Typography>
+                <Typography variant="muted" className="max-w-md text-slate-600">
                   Tidak ada jasa sekolah yang cocok dengan filter atau kata kunci pencarian saat
                   ini.
                 </Typography>
@@ -172,33 +180,38 @@ export function SchoolServicesSection() {
                 <Card
                   key={service.id}
                   data-testid="service-card"
-                  className="flex h-full flex-col justify-between hover:border-indigo-300"
+                  className="flex h-full flex-col justify-between rounded-2xl border-slate-200 bg-white shadow-none transition-all duration-150 hover:border-indigo-300 hover:shadow-sm"
                 >
-                  <CardHeader>
+                  <CardHeader className="p-6 pb-4 sm:p-7 sm:pb-4">
                     <Flex align="center" justify="between" gap="sm" wrap="wrap">
                       <Badge variant="secondary">
                         {SCHOOL_SERVICE_CATEGORY_LABELS[service.category]}
                       </Badge>
-                      <Flex align="center" gap="xs" className="text-muted-foreground">
+                      <Badge
+                        variant="outline"
+                        className="border-slate-200 bg-slate-50 font-medium text-slate-600"
+                      >
                         <Clock className="size-3.5" aria-hidden="true" />
-                        <Typography as="span" variant="caption">
-                          {service.estimatedDuration}
-                        </Typography>
-                      </Flex>
+                        {service.estimatedDuration}
+                      </Badge>
                     </Flex>
-                    <CardTitle className="pt-2">{service.name}</CardTitle>
+                    <CardTitle className="pt-3 text-lg tracking-tight text-slate-900">
+                      {service.name}
+                    </CardTitle>
                   </CardHeader>
 
-                  <CardContent className="flex-1">
-                    <CardDescription>{service.shortDescription}</CardDescription>
+                  <CardContent className="flex-1 px-6 pb-6 pt-0 sm:px-7">
+                    <CardDescription className="text-slate-600">
+                      {service.shortDescription}
+                    </CardDescription>
                   </CardContent>
 
-                  <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-5 sm:px-7">
                     <Flex direction="col">
-                      <Typography as="span" variant="caption">
+                      <Typography as="span" variant="caption" className="text-slate-600">
                         Estimasi Investasi
                       </Typography>
-                      <Typography as="span" variant="h4" tone="primary">
+                      <Typography as="span" variant="h4" className="tracking-tight text-slate-900">
                         {service.price.format()}
                       </Typography>
                     </Flex>

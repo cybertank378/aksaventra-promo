@@ -26,14 +26,21 @@ describe("Catalog Infrastructure Adapters & Seed Data (Triple A)", () => {
       expect(productTitles).toContain("Aksaventra LMS Sync");
 
       expect(snapshot.services.length).toBeGreaterThanOrEqual(4);
+      expect(snapshot.services[0]?.price.amount).toBe(300_000);
+      expect(snapshot.services[1]?.price.amount).toBe(200_000);
+      expect(snapshot.services[2]?.price.amount).toBe(500_000);
+      expect(snapshot.services[3]?.price.amount).toBe(3_500_000);
+
       expect(snapshot.pricingPlans.map((plan) => plan.name)).toEqual([
-        "Paket Rintisan",
-        "Paket Sekolah Mandiri",
-        "Paket Sekolah Unggulan",
+        "Paket Ekonomis (Cloud VPS Mitra)",
+        "Paket Standar (VPS Cloud / Pinjam Pakai Mini PC)",
+        "Paket Full Support (Cloud VPS Prioritas)",
+        "Paket Beli Putus Mini PC Hybrid + Lisensi",
       ]);
-      expect(snapshot.pricingPlans[0]?.price.isFree()).toBe(true);
-      expect(snapshot.pricingPlans[1]?.price.amount).toBe(1_500_000);
-      expect(snapshot.pricingPlans[2]?.price.amount).toBe(2_750_000);
+      expect(snapshot.pricingPlans[0]?.price.amount).toBe(9_000_000);
+      expect(snapshot.pricingPlans[1]?.price.amount).toBe(10_500_000);
+      expect(snapshot.pricingPlans[2]?.price.amount).toBe(12_000_000);
+      expect(snapshot.pricingPlans[3]?.price.amount).toBe(14_000_000);
     });
 
     it("should persist newly saved school services in LocalStorageCatalogAdapter across instances", async () => {
@@ -72,7 +79,7 @@ describe("Catalog Infrastructure Adapters & Seed Data (Triple A)", () => {
 
       // Assert
       expect(snapshot.products).toHaveLength(3);
-      expect(snapshot.pricingPlans).toHaveLength(3);
+      expect(snapshot.pricingPlans).toHaveLength(4);
     });
 
     it("should return false when deleting a non-existent record from LocalStorageCatalogAdapter", async () => {

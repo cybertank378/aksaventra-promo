@@ -32,23 +32,26 @@ export function PricingComparisonSection() {
       as="section"
       id="harga"
       data-testid="pricing-comparison-section"
-      className="border-t border-border bg-card py-16 sm:py-20"
+      className="border-b border-slate-200 bg-surface-secondary py-16 sm:py-20 lg:py-24"
     >
       <Container size="xl">
         <Flex direction="col" gap="xl">
           <Flex direction="col" gap="xs" className="max-w-2xl">
-            <Badge variant="secondary" className="w-fit">
+            <Typography variant="caption" tone="primary" className="font-semibold">
               Transparansi Biaya &amp; Lisensi
-            </Badge>
-            <Typography variant="h2">Paket Harga &amp; Lisensi Sekolah Aksaventra</Typography>
-            <Typography variant="muted">
-              Skema biaya yang jelas per semester tanpa biaya tersembunyi, mendukung sekolah
-              rintisan hingga yayasan multi-kampus.
+            </Typography>
+            <Typography variant="h2" className="tracking-tight text-slate-900">
+              Paket Harga &amp; Lisensi Sekolah Aksaventra
+            </Typography>
+            <Typography variant="muted" className="text-slate-600">
+              Skema biaya transparan per tahun ajaran yang sesuai perencanaan Dana BOS maupun Dana
+              Komite Sekolah, tersedia pilihan Cloud VPS terisolasi maupun Mini PC Local Hybrid
+              (Pinjam Pakai atau Beli Putus Hak Milik Sekolah).
             </Typography>
           </Flex>
 
           {isLoading ? (
-            <Grid cols={3} gap="md">
+            <Grid cols={3} gap="lg">
               <CardSkeleton className="min-h-96" />
               <CardSkeleton className="min-h-96" />
               <CardSkeleton className="min-h-96" />
@@ -61,22 +64,26 @@ export function PricingComparisonSection() {
               </AlertDescription>
             </Alert>
           ) : (
-            <Grid cols={3} gap="md">
+            <Grid cols={3} gap="lg">
               {pricingPlans.map((plan) => (
                 <Card
                   key={plan.id}
                   data-testid="pricing-card"
                   className={
                     plan.isPopular
-                      ? "relative flex h-full flex-col justify-between border-primary ring-2 ring-primary/20 shadow-md"
-                      : "flex h-full flex-col justify-between"
+                      ? "relative flex h-full flex-col justify-between rounded-2xl border-indigo-600 bg-white shadow-lg ring-2 ring-indigo-600"
+                      : "flex h-full flex-col justify-between rounded-2xl border-slate-200 bg-white shadow-none transition-colors duration-150 hover:border-slate-300"
                   }
                 >
-                  <CardHeader>
+                  <CardHeader className="p-6 pb-5 sm:p-7 sm:pb-5">
                     <Flex align="center" justify="between" gap="sm" wrap="wrap">
-                      <Flex align="center" gap="xs" className="text-muted-foreground">
+                      <Flex align="center" gap="xs" className="text-slate-600">
                         <Users className="size-4" aria-hidden="true" />
-                        <Typography as="span" variant="caption" className="font-semibold">
+                        <Typography
+                          as="span"
+                          variant="caption"
+                          className="font-semibold text-slate-600"
+                        >
                           {plan.schoolTarget}
                         </Typography>
                       </Flex>
@@ -88,23 +95,39 @@ export function PricingComparisonSection() {
                       ) : null}
                     </Flex>
 
-                    <CardTitle className="pt-2">{plan.name}</CardTitle>
-                    <CardDescription>{plan.description}</CardDescription>
+                    <CardTitle className="pt-3 text-xl tracking-tight text-slate-900">
+                      {plan.name}
+                    </CardTitle>
+                    <CardDescription className="text-slate-600">{plan.description}</CardDescription>
 
-                    <Flex align="baseline" gap="xs" wrap="wrap" className="pt-4">
-                      <Typography as="span" variant="h2" tone="primary">
+                    <Flex align="baseline" gap="xs" wrap="wrap" className="pt-5">
+                      <Typography
+                        as="span"
+                        variant="h2"
+                        className={
+                          plan.isPopular
+                            ? "tracking-tight text-indigo-600"
+                            : "tracking-tight text-slate-900"
+                        }
+                      >
                         {plan.price.format()}
                       </Typography>
                       {!plan.price.isFree() ? (
-                        <Typography as="span" variant="caption">
+                        <Typography as="span" variant="caption" className="text-slate-600">
                           {BILLING_CYCLE_LABELS[plan.billingCycle]}
                         </Typography>
                       ) : null}
                     </Flex>
                   </CardHeader>
 
-                  <CardContent className="flex-1">
-                    <Separator className="mb-4" />
+                  <CardContent className="flex-1 px-6 pb-6 pt-0 sm:px-7">
+                    <Separator className="mb-5 bg-slate-200" />
+                    <Typography
+                      variant="caption"
+                      className="mb-3 block font-semibold text-slate-900"
+                    >
+                      Benefit &amp; Cakupan Layanan ({plan.features.length} Poin)
+                    </Typography>
                     <List className="space-y-2.5">
                       {plan.features.map((feature) => (
                         <ListItem key={feature}>
@@ -113,7 +136,7 @@ export function PricingComparisonSection() {
                               className="mt-0.5 size-4 shrink-0 text-success"
                               aria-hidden="true"
                             />
-                            <Typography as="span" variant="caption" tone="default">
+                            <Typography as="span" variant="caption" className="text-slate-700">
                               {feature}
                             </Typography>
                           </Flex>
@@ -122,8 +145,9 @@ export function PricingComparisonSection() {
                     </List>
                   </CardContent>
 
-                  <CardFooter className="pt-2">
+                  <CardFooter className="p-6 pt-0 sm:p-7 sm:pt-0">
                     <Button
+                      size="lg"
                       className="w-full"
                       variant={plan.isPopular ? "default" : "outline"}
                       data-testid={`select-plan-btn-${plan.id}`}

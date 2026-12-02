@@ -28,6 +28,7 @@ export const envSchema = z
     CMS_SESSION_SECRET: z.string().min(32).optional(),
     CMS_ADMIN_EMAIL: z.string().email().optional(),
     CMS_ADMIN_PASSWORD_HASH: z.string().min(1).optional(),
+    CMS_ADMIN_PASSWORD_HASH_B64: z.string().min(1).optional(),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   })
   .transform((data) => ({
@@ -54,7 +55,34 @@ const runtimeEnvSchema = z.object({
   CMS_SESSION_SECRET: z.string().optional(),
   CMS_ADMIN_EMAIL: z.string().optional(),
   CMS_ADMIN_PASSWORD_HASH: z.string().optional(),
+  CMS_ADMIN_PASSWORD_HASH_B64: z.string().optional(),
 });
+
+/**
+ * Safely decodes Argon2id PHC hashes while protecting against @next/env dotenv-expand
+ * stripping unescaped `$` tokens in .env files (supports raw PHC, escaped `\$`, or Base64).
+ */
+export function normalizeArgon2idHashEnv(rawValue: string | undefined): string | null {
+  const trimmed = rawValue?.trim() ?? "";
+  if (trimmed.length === 0) {
+    return null;
+  }
+  if (trimmed.startsWith("$argon2id$")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("\\$argon2id\\$")) {
+    return trimmed.replaceAll("\\$", "$");
+  }
+  try {
+    const decoded = Buffer.from(trimmed, "base64").toString("utf8").trim();
+    if (decoded.startsWith("$argon2id$")) {
+      return decoded;
+    }
+  } catch {
+    // Fall through to raw value so callers can reject invalid hashes cleanly.
+  }
+  return trimmed;
+}
 
 /**
  * Strict startup environment validator (throws on missing required production variables).
@@ -88,7 +116,9 @@ export function readRuntimeEnv(input: Record<string, unknown> = process.env): Ru
   const sessionSecret = rawSecret.length >= 32 ? rawSecret : null;
 
   const rawEmail = parsed.CMS_ADMIN_EMAIL?.trim().toLowerCase() || "";
-  const rawHash = parsed.CMS_ADMIN_PASSWORD_HASH?.trim() || "";
+  const resolvedHash =
+    normalizeArgon2idHashEnv(parsed.CMS_ADMIN_PASSWORD_HASH_B64) ??
+    normalizeArgon2idHashEnv(parsed.CMS_ADMIN_PASSWORD_HASH);
 
   return Object.freeze({
     nodeEnv: parsed.NODE_ENV,
@@ -96,6 +126,6 @@ export function readRuntimeEnv(input: Record<string, unknown> = process.env): Ru
     databaseProvider: resolveDatabaseProvider(rawDbUrl, parsed.DATABASE_PROVIDER),
     sessionSecret,
     cmsAdminEmail: rawEmail.length > 0 ? rawEmail : null,
-    cmsAdminPasswordHash: rawHash.length > 0 ? rawHash : null,
+    cmsAdminPasswordHash: resolvedHash,
   });
 }

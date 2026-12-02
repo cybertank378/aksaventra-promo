@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import argon2 from "argon2";
 import { Pool } from "pg";
+import { normalizeArgon2idHashEnv } from "../src/core/env";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { createInitialCatalogSeed } from "../src/modules/catalog/infrastructure/seed/catalog-seed-data";
 import { createInitialInquirySeed } from "../src/modules/inquiry/infrastructure/seed/inquiry-seed-data";
@@ -76,6 +77,14 @@ async function seedDatabase(): Promise<void> {
       });
     }
 
+    await prisma.pricingPlanRecord.deleteMany({
+      where: {
+        id: {
+          in: ["plan-rintisan", "plan-sekolah-unggulan"],
+        },
+      },
+    });
+
     for (const plan of catalogSeed.pricingPlans) {
       await prisma.pricingPlanRecord.upsert({
         where: { id: plan.id },
@@ -128,7 +137,9 @@ async function seedDatabase(): Promise<void> {
     }
 
     const adminEmail = process.env.CMS_ADMIN_EMAIL?.trim().toLowerCase();
-    const adminPasswordHash = process.env.CMS_ADMIN_PASSWORD_HASH?.trim();
+    const adminPasswordHash =
+      normalizeArgon2idHashEnv(process.env.CMS_ADMIN_PASSWORD_HASH_B64) ??
+      normalizeArgon2idHashEnv(process.env.CMS_ADMIN_PASSWORD_HASH);
     const adminPlainPassword = process.env.CMS_ADMIN_INITIAL_PASSWORD?.trim();
 
     if (adminEmail && (adminPasswordHash?.startsWith("$argon2id$") || adminPlainPassword)) {

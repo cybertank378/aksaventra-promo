@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -22,7 +23,8 @@ import { Input } from "@/components/ui/input";
 import { AppLink } from "@/components/ui/link";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
-import { useCmsContext } from "@/sections/cms/context/cms-context";
+import { getClientAuthService } from "@/core/auth/client-auth-service";
+import { getErrorMessage } from "@/core/utils/errorUtils";
 
 const cmsLoginSchema = z.object({
   email: z.string().trim().email("Masukkan alamat email admin yang valid."),
@@ -34,11 +36,17 @@ interface LoginFieldErrors {
   password?: string;
 }
 
-export function CmsLoginView() {
-  const { login, authError, isAuthSubmitting } = useCmsContext();
+export interface CmsLoginViewProps {
+  readonly onLoginSuccess?: () => void;
+}
+
+export function CmsLoginView({ onLoginSuccess }: CmsLoginViewProps) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validateField = (field: keyof LoginFieldErrors, value: string) => {
     const candidate = {
@@ -70,9 +78,29 @@ export function CmsLoginView() {
     }
 
     setFieldErrors({});
-    const ok = await login(parsed.data.email, parsed.data.password);
-    if (ok) {
+    setAuthError(null);
+    setIsSubmitting(true);
+
+    try {
+      const nextSession = await getClientAuthService().login({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
+
+      if (!nextSession.authenticated) {
+        setAuthError("Autentikasi gagal. Periksa email dan kata sandi admin Anda.");
+        return;
+      }
+
       setPassword("");
+      onLoginSuccess?.();
+      router.refresh();
+    } catch (error) {
+      setAuthError(
+        getErrorMessage(error, "Gagal masuk ke CMS. Periksa email dan kata sandi Anda."),
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -92,7 +120,7 @@ export function CmsLoginView() {
             >
               <ShieldCheck className="size-6" aria-hidden="true" />
             </Flex>
-            <Badge variant="secondary">ISO/IEC 27001 Protected Access</Badge>
+            <Badge variant="secondary">Server-Verified CMS Access</Badge>
             <Typography variant="h2" align="center">
               Aksaventra CMS Admin
             </Typography>
@@ -106,7 +134,8 @@ export function CmsLoginView() {
             <CardHeader>
               <CardTitle>Autentikasi Administrator</CardTitle>
               <CardDescription>
-                Sesi dilindungi cookie HttpOnly, SameSite=Strict, dan proteksi CSRF otomatis.
+                Sesi diverifikasi secara kriptografis di sisi server menggunakan cookie HttpOnly
+                HMAC-SHA256, SameSite=Strict, dan proteksi CSRF otomatis.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -162,11 +191,11 @@ export function CmsLoginView() {
                   type="submit"
                   className="w-full"
                   size="lg"
-                  disabled={isAuthSubmitting}
+                  disabled={isSubmitting}
                   data-testid="cms-login-submit"
                 >
                   <LockKeyhole className="size-4" aria-hidden="true" />
-                  {isAuthSubmitting ? "Memverifikasi Sesi..." : "Masuk ke Dashboard CMS"}
+                  {isSubmitting ? "Memverifikasi Sesi..." : "Masuk ke Dashboard CMS"}
                 </Button>
               </Form>
             </CardContent>
