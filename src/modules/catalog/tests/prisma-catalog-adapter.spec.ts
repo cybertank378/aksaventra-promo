@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createSchoolService } from "@/modules/catalog/domain/school-service";
+import { InMemoryCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/in-memory-catalog-adapter";
 import {
   type AuditLogPrismaClient,
   PrismaAuditLogger,
@@ -8,6 +9,7 @@ import {
   type CatalogPrismaClient,
   PrismaCatalogAdapter,
 } from "@/modules/catalog/infrastructure/adapters/prisma-catalog-adapter";
+import { ResilientDevCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/resilient-dev-catalog-adapter";
 
 function createMockCatalogPrismaClient(): CatalogPrismaClient {
   const now = new Date("2026-04-01T08:00:00.000Z");
@@ -213,6 +215,28 @@ describe("PrismaCatalogAdapter & PrismaAuditLogger (Triple A)", () => {
 
       // Assert
       await expect(act()).rejects.toThrowError();
+    });
+
+    it("should fall back cleanly to InMemoryCatalogAdapter in development when local PostgreSQL is unavailable", async () => {
+      // Arrange
+      const prismaMock = createMockCatalogPrismaClient();
+      prismaMock.productOverviewRecord.findMany = vi
+        .fn()
+        .mockRejectedValue(new Error("ECONNREFUSED 127.0.0.1:5432"));
+      const failingPrimary = new PrismaCatalogAdapter(prismaMock);
+      const fallback = new InMemoryCatalogAdapter();
+      const resilientAdapter = new ResilientDevCatalogAdapter(failingPrimary, fallback, {
+        fallbackUntil: 0,
+        hasWarned: true,
+      });
+
+      // Act
+      const snapshot = await resilientAdapter.getSnapshot();
+
+      // Assert
+      expect(snapshot.products.length).toBeGreaterThanOrEqual(3);
+      expect(snapshot.services.length).toBeGreaterThanOrEqual(1);
+      expect(snapshot.pricingPlans.length).toBeGreaterThanOrEqual(3);
     });
   });
 });
