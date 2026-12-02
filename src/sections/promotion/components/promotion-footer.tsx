@@ -10,51 +10,65 @@ import { Typography } from "@/components/ui/typography";
 
 export function PromotionFooter() {
   return (
-    <Box
-      as="footer"
-      className="border-t border-border bg-surface-dark py-12 text-surface-dark-foreground"
-    >
+    <Box as="footer" className="bg-background py-12 sm:py-14">
       <Container size="xl">
         <Flex direction="col" gap="lg">
           <Flex direction="responsive" align="start" justify="between" gap="lg">
             <Flex direction="col" gap="xs" className="max-w-md">
               <Flex align="center" gap="sm">
-                <ShieldCheck className="size-5 text-indigo-300" aria-hidden="true" />
-                <Typography variant="h4" tone="inverse">
+                <Flex
+                  align="center"
+                  justify="center"
+                  className="size-8 rounded-lg bg-indigo-600 text-white"
+                >
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                </Flex>
+                <Typography variant="h4" className="tracking-tight text-slate-900">
                   Aksaventra
                 </Typography>
               </Flex>
-              <Typography variant="caption" tone="inverseMuted">
-                Ekosistem aplikasi ujian berbasis komputer (CBT Proctoring), Portable Exam Engine
-                offline-first, integrasi Moodle LMS, dan layanan implementasi IT untuk sekolah dan
-                yayasan pendidikan.
+              <Typography variant="caption" className="text-slate-600">
+                Ekosistem ujian sekolah berbasis CBT Proctoring, Portable Exam Engine offline-first,
+                integrasi Moodle LMS, dan layanan implementasi IT sekolah.
               </Typography>
             </Flex>
 
             <Flex align="center" gap="lg" wrap="wrap">
-              <AppLink href="#produk" className="text-sm text-slate-300 hover:text-white">
-                Aplikasi
+              <AppLink
+                href="#produk"
+                className="text-sm font-medium text-slate-600 no-underline hover:text-slate-900"
+              >
+                Fitur
               </AppLink>
-              <AppLink href="#jasa" className="text-sm text-slate-300 hover:text-white">
-                Jasa Sekolah
+              <AppLink
+                href="#jasa"
+                className="text-sm font-medium text-slate-600 no-underline hover:text-slate-900"
+              >
+                Layanan
               </AppLink>
-              <AppLink href="#harga" className="text-sm text-slate-300 hover:text-white">
-                Paket Harga
+              <AppLink
+                href="#harga"
+                className="text-sm font-medium text-slate-600 no-underline hover:text-slate-900"
+              >
+                Harga
               </AppLink>
-              <AppLink href="/cms" className="text-sm text-indigo-300 hover:text-white">
-                Portal Admin CMS
+              <AppLink
+                href="/cms"
+                className="text-sm font-semibold text-indigo-600 no-underline hover:text-indigo-700"
+              >
+                Portal CMS
               </AppLink>
             </Flex>
           </Flex>
 
-          <Separator className="bg-slate-800" />
+          <Separator className="bg-slate-200" />
 
           <Flex direction="responsive" align="center" justify="between" gap="sm">
-            <Typography variant="caption" tone="inverseMuted">
+            <Typography variant="caption" className="text-slate-600">
               © 2026 Aksaventra EdTech. Seluruh hak cipta dilindungi.
             </Typography>
-            <Typography variant="caption" tone="inverseMuted">
-              Aksaventra CBT Proctoring · Portable Exam Engine · LMS Sync
+            <Typography variant="caption" className="text-slate-600">
+              CBT Proctoring · Portable Exam Engine · LMS Sync
             </Typography>
           </Flex>
         </Flex>

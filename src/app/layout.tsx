@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
 import type * as React from "react";
 import { DocumentBody, DocumentHtml } from "@/components/ui/document";
 import "@/styles/globals.css";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Aksaventra | Ekosistem Aplikasi Ujian & Digitalisasi Sekolah",
@@ -23,7 +15,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <DocumentHtml lang="id" className={poppins.variable}>
+    <DocumentHtml lang="id">
       <DocumentBody>{children}</DocumentBody>
     </DocumentHtml>
   );

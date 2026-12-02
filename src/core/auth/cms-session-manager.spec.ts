@@ -1,10 +1,14 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getCsrfGuard } from "@/core/auth/csrf-guard";
 import { getAppConfig } from "@/core/config/app-config";
+import { normalizeArgon2idHashEnv } from "@/core/env";
 
 describe("Core Auth Singletons: CmsSessionManager & CsrfGuard (Triple A)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   describe("Positive Scenarios", () => {
     it("should return identical singleton instances and verify Argon2id hashes & HMAC-SHA256 tokens", async () => {
       // Arrange
@@ -52,6 +56,23 @@ describe("Core Auth Singletons: CmsSessionManager & CsrfGuard (Triple A)", () =>
       if (result.ok) {
         expect(result.session.role).toBe("CMS_ADMIN");
       }
+    });
+
+    it("should decode Base64-encoded Argon2id hashes safely without dotenv-expand corruption", async () => {
+      // Arrange
+      const manager = getCmsSessionManager();
+      const rawHash = await manager.hashPassword("ProdAdmin#2026");
+      const base64Hash = Buffer.from(rawHash, "utf8").toString("base64");
+
+      // Act
+      const normalized = normalizeArgon2idHashEnv(base64Hash);
+      const verified = normalized
+        ? await manager.verifyPassword("ProdAdmin#2026", normalized)
+        : false;
+
+      // Assert
+      expect(normalized).toBe(rawHash);
+      expect(verified).toBe(true);
     });
   });
 
@@ -116,6 +137,43 @@ describe("Core Auth Singletons: CmsSessionManager & CsrfGuard (Triple A)", () =>
       if (!badCsrfResult.ok) {
         expect(badCsrfResult.response.status).toBe(403);
       }
+    });
+
+    it("should reject expired HMAC-SHA256 session cookies and forged payload claims (ISSUE-09)", () => {
+      // Arrange
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-02T08:00:00.000Z"));
+      const config = getAppConfig();
+      const manager = getCmsSessionManager();
+      const validToken = manager.createSignedToken("cms-admin") ?? "";
+      const [, validSignature] = validToken.split(".");
+      const forgedPayload = Buffer.from(
+        JSON.stringify({
+          sub: "attacker",
+          role: "CMS_ADMIN",
+          iat: Math.floor(Date.now() / 1000),
+          exp: Math.floor(Date.now() / 1000) + 99_999,
+        }),
+        "utf8",
+      ).toString("base64url");
+      const forgedToken = `${forgedPayload}.${validSignature ?? ""}`;
+
+      // Act
+      const forgedResult = manager.verifySignedToken(forgedToken);
+      vi.advanceTimersByTime((config.sessionTtlSeconds + 10) * 1000);
+      const expiredTokenResult = manager.verifySignedToken(validToken);
+      const expiredRequest = new NextRequest("http://localhost:3000/api/catalog?scope=admin", {
+        method: "GET",
+        headers: {
+          cookie: `${config.cookies.cmsSession}=${validToken}`,
+        },
+      });
+      const expiredRequestResult = manager.verifySessionFromRequest(expiredRequest);
+
+      // Assert
+      expect(forgedResult).toBeNull();
+      expect(expiredTokenResult).toBeNull();
+      expect(expiredRequestResult).toBeNull();
     });
   });
 });

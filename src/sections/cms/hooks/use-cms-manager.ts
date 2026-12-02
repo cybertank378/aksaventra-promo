@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type AuthSessionStatus, getClientAuthService } from "@/core/auth/client-auth-service";
 import { getErrorMessage } from "@/core/utils/errorUtils";
@@ -29,7 +30,6 @@ export interface CmsFeedback {
 export interface UseCmsManagerReturn {
   readonly authPhase: CmsAuthPhase;
   readonly session: AuthSessionStatus | null;
-  readonly authError: string | null;
   readonly isAuthSubmitting: boolean;
   readonly isLoadingData: boolean;
   readonly isMutating: boolean;
@@ -41,7 +41,6 @@ export interface UseCmsManagerReturn {
   readonly inquiries: readonly SchoolInquiry[];
   readonly inquirySummary: InquiryInboxSummary | null;
   readonly clearFeedback: () => void;
-  readonly login: (email: string, password: string) => Promise<boolean>;
   readonly logout: () => Promise<void>;
   readonly refreshAll: () => Promise<void>;
   readonly createCatalogItem: (input: CreateCatalogItemInput, label: string) => Promise<boolean>;
@@ -56,16 +55,19 @@ export interface UseCmsManagerReturn {
   readonly updateInquiryStatus: (id: string, status: InquiryStatus) => Promise<boolean>;
 }
 
-export function useCmsManager(): UseCmsManagerReturn {
+export function useCmsManager(initialSession?: AuthSessionStatus): UseCmsManagerReturn {
+  const router = useRouter();
   const catalogAdapter = useMemo(() => new HttpCatalogAdapter(), []);
   const inquiryAdapter = useMemo(() => new HttpInquiryAdapter(), []);
 
-  const [authPhase, setAuthPhase] = useState<CmsAuthPhase>("checking");
-  const [session, setSession] = useState<AuthSessionStatus | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const hasInitialAuth = Boolean(initialSession?.authenticated);
+  const [authPhase, setAuthPhase] = useState<CmsAuthPhase>(
+    hasInitialAuth ? "authenticated" : "checking",
+  );
+  const [session, setSession] = useState<AuthSessionStatus | null>(initialSession ?? null);
   const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
 
-  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(hasInitialAuth);
   const [isMutating, setIsMutating] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<CmsFeedback | null>(null);
@@ -78,6 +80,17 @@ export function useCmsManager(): UseCmsManagerReturn {
 
   const clearFeedback = useCallback(() => {
     setFeedback(null);
+  }, []);
+
+  const clearSensitiveState = useCallback(() => {
+    setSession(null);
+    setSnapshot(null);
+    setCatalogSummary(null);
+    setAuditLogs([]);
+    setInquiries([]);
+    setInquirySummary(null);
+    setFeedback(null);
+    setDataError(null);
   }, []);
 
   const refreshAll = useCallback(async () => {
@@ -94,18 +107,31 @@ export function useCmsManager(): UseCmsManagerReturn {
       setInquiries(adminInquiries.inquiries);
       setInquirySummary(adminInquiries.summary);
     } catch (error) {
-      setDataError(
-        getErrorMessage(error, "Gagal memuat data CMS. Silakan muat ulang atau login kembali."),
+      const message = getErrorMessage(
+        error,
+        "Gagal memuat data CMS. Silakan muat ulang atau login kembali.",
       );
+      if (message.toLowerCase().includes("autentikasi")) {
+        clearSensitiveState();
+        setAuthPhase("unauthenticated");
+        router.refresh();
+        return;
+      }
+      setDataError(message);
     } finally {
       setIsLoadingData(false);
     }
-  }, [catalogAdapter, inquiryAdapter]);
+  }, [catalogAdapter, clearSensitiveState, inquiryAdapter, router]);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function checkSession() {
+    async function bootstrapSession() {
+      if (hasInitialAuth) {
+        await refreshAll();
+        return;
+      }
+
       setAuthPhase("checking");
       try {
         const status = await getClientAuthService().getSession();
@@ -121,70 +147,32 @@ export function useCmsManager(): UseCmsManagerReturn {
         }
       } catch {
         if (!cancelled) {
-          setSession(null);
+          clearSensitiveState();
           setAuthPhase("unauthenticated");
         }
       }
     }
 
-    void checkSession();
+    void bootstrapSession();
 
     return () => {
       cancelled = true;
     };
-  }, [refreshAll]);
-
-  const login = useCallback(
-    async (email: string, password: string): Promise<boolean> => {
-      setIsAuthSubmitting(true);
-      setAuthError(null);
-      try {
-        const nextSession = await getClientAuthService().login({ email, password });
-        if (!nextSession.authenticated) {
-          setAuthError("Autentikasi gagal. Periksa email dan kata sandi admin Anda.");
-          return false;
-        }
-        setSession(nextSession);
-        setAuthPhase("authenticated");
-        setFeedback({
-          tone: "success",
-          title: "Sesi Admin Aktif",
-          message: "Selamat datang di Aksaventra CMS. Seluruh perubahan tercatat di log audit.",
-        });
-        await refreshAll();
-        return true;
-      } catch (error) {
-        setAuthError(
-          getErrorMessage(error, "Gagal masuk ke CMS. Periksa email dan kata sandi Anda."),
-        );
-        return false;
-      } finally {
-        setIsAuthSubmitting(false);
-      }
-    },
-    [refreshAll],
-  );
+  }, [clearSensitiveState, hasInitialAuth, refreshAll]);
 
   const logout = useCallback(async () => {
     setIsAuthSubmitting(true);
     try {
       await getClientAuthService().logout();
     } catch {
-      // Tetap bersihkan state lokal meskipun server session sudah kedaluwarsa.
+      // Tetap bersihkan state sensitif lokal meskipun sesi server sudah kedaluwarsa.
     } finally {
-      setSession(null);
-      setSnapshot(null);
-      setCatalogSummary(null);
-      setAuditLogs([]);
-      setInquiries([]);
-      setInquirySummary(null);
-      setFeedback(null);
-      setDataError(null);
-      setAuthError(null);
+      clearSensitiveState();
       setAuthPhase("unauthenticated");
       setIsAuthSubmitting(false);
+      router.refresh();
     }
-  }, []);
+  }, [clearSensitiveState, router]);
 
   const createCatalogItem = useCallback(
     async (input: CreateCatalogItemInput, label: string): Promise<boolean> => {
@@ -332,7 +320,6 @@ export function useCmsManager(): UseCmsManagerReturn {
   return {
     authPhase,
     session,
-    authError,
     isAuthSubmitting,
     isLoadingData,
     isMutating,
@@ -344,7 +331,6 @@ export function useCmsManager(): UseCmsManagerReturn {
     inquiries,
     inquirySummary,
     clearFeedback,
-    login,
     logout,
     refreshAll,
     createCatalogItem,

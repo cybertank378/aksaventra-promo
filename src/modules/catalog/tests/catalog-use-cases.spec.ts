@@ -126,7 +126,7 @@ describe("Catalog Application Use Cases (Triple A)", () => {
       expect(adminResult.summary.totalServices).toBe(5);
       expect(adminResult.summary.publishedServices).toBe(4);
       expect(adminResult.summary.draftServices).toBe(1);
-      expect(adminResult.summary.totalPricingPlans).toBe(3);
+      expect(adminResult.summary.totalPricingPlans).toBe(4);
     });
 
     it("should delete an existing catalog item and log a DELETE audit event", async () => {

@@ -204,7 +204,7 @@ export class CmsSessionManager {
       }
 
       const nowSeconds = Math.floor(Date.now() / 1000);
-      if (decoded.exp <= nowSeconds) {
+      if (decoded.exp <= nowSeconds || decoded.iat > decoded.exp) {
         return null;
       }
 

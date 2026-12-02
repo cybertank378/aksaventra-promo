@@ -22,6 +22,7 @@ import { AppLink } from "@/components/ui/link";
 import { CardSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
+import type { AuthSessionStatus } from "@/core/auth/client-auth-service";
 import { CmsInquiriesTab } from "@/sections/cms/components/cms-inquiries-tab";
 import { CmsLoginView } from "@/sections/cms/components/cms-login-view";
 import { CmsPricingTab } from "@/sections/cms/components/cms-pricing-tab";
@@ -218,9 +219,13 @@ function CmsWorkspaceContent() {
   );
 }
 
-export function CmsDashboardSection() {
+export interface CmsDashboardSectionProps {
+  readonly initialSession?: AuthSessionStatus;
+}
+
+export function CmsDashboardSection({ initialSession }: CmsDashboardSectionProps) {
   return (
-    <CmsProvider>
+    <CmsProvider initialSession={initialSession}>
       <CmsWorkspaceContent />
     </CmsProvider>
   );
