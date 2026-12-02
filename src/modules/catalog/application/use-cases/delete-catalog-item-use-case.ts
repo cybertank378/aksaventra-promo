@@ -20,6 +20,13 @@ export class DeleteCatalogItemUseCase {
     rawInput: unknown,
     actorRole = "CMS_ADMIN",
   ): Promise<DeleteCatalogItemResult> {
+    if (actorRole !== "CMS_ADMIN") {
+      throw new CatalogDomainError(
+        "FORBIDDEN",
+        "Hanya administrator CMS_ADMIN yang berwenang menghapus item katalog.",
+      );
+    }
+
     const parsed = deleteCatalogItemInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       const message =

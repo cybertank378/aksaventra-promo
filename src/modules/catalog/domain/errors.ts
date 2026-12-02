@@ -7,6 +7,7 @@ export type CatalogErrorCode =
   | "INVALID_ENTITY_FIELD"
   | "ITEM_NOT_FOUND"
   | "DUPLICATE_ID"
+  | "FORBIDDEN"
   | "VALIDATION_ERROR"
   | "REPOSITORY_ERROR";
 

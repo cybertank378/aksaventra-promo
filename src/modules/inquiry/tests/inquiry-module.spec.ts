@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import type {
+  InquiryAuditEvent,
+  InquiryAuditLoggerPort,
+} from "@/modules/inquiry/application/ports/inquiry-audit-logger-port";
 import type { InquiryRepositoryPort } from "@/modules/inquiry/application/ports/inquiry-repository-port";
 import { ListSchoolInquiriesUseCase } from "@/modules/inquiry/application/use-cases/list-school-inquiries-use-case";
 import { SubmitSchoolInquiryUseCase } from "@/modules/inquiry/application/use-cases/submit-school-inquiry-use-case";
@@ -9,13 +13,27 @@ import {
   type InquiryPrismaClient,
   PrismaInquiryAdapter,
 } from "@/modules/inquiry/infrastructure/adapters/prisma-inquiry-adapter";
+import { StructuredInquiryAuditLogger } from "@/modules/inquiry/infrastructure/adapters/structured-inquiry-audit-logger";
+
+function createFakeInquiryAuditLogger(): InquiryAuditLoggerPort & {
+  readonly events: InquiryAuditEvent[];
+} {
+  const events: InquiryAuditEvent[] = [];
+  return {
+    events,
+    record(event: InquiryAuditEvent): void {
+      events.push(event);
+    },
+  };
+}
 
 describe("Inquiry Autonomous Module (Triple A)", () => {
   describe("Positive Scenarios", () => {
-    it("should submit a valid school inquiry, sanitize HTML tags, and assign NEW status", async () => {
+    it("should submit a valid school inquiry, sanitize HTML tags, assign NEW status, and record audit event without PII", async () => {
       // Arrange
       const repository = new InMemoryInquiryAdapter([]);
-      const useCase = new SubmitSchoolInquiryUseCase(repository);
+      const auditLogger = createFakeInquiryAuditLogger();
+      const useCase = new SubmitSchoolInquiryUseCase(repository, auditLogger);
       const validPayload = {
         schoolName: "<b>SMAN 1 Yogyakarta</b>",
         contactName: "Budi Santoso",
@@ -36,6 +54,14 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
       expect(created.notes).not.toContain("<script>");
       expect(created.status).toBe("NEW");
       expect(await repository.findById(created.id)).not.toBeNull();
+      expect(auditLogger.events).toHaveLength(1);
+      expect(auditLogger.events[0]).toMatchObject({
+        action: "SUBMIT",
+        inquiryId: created.id,
+        actorRole: "PUBLIC_VISITOR",
+        nextStatus: "NEW",
+      });
+      expect(JSON.stringify(auditLogger.events[0])).not.toContain("sman1jogja");
     });
 
     it("should list school inquiries sorted newest-first with accurate status summary counts", async () => {
@@ -53,21 +79,32 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
       expect(result.inquiries[0]?.id).toBe("INQ-SMAN4BDG");
     });
 
-    it("should update an existing inquiry status from NEW to CONTACTED", async () => {
+    it("should update an existing inquiry status through legal transitions and record audit log", async () => {
       // Arrange
       const repository = new InMemoryInquiryAdapter();
-      const useCase = new UpdateInquiryStatusUseCase(repository);
+      const auditLogger = new StructuredInquiryAuditLogger();
+      const useCase = new UpdateInquiryStatusUseCase(repository, auditLogger);
 
       // Act
-      const updated = await useCase.execute({
-        id: "INQ-SMAN4BDG",
-        status: "CONTACTED",
-      });
+      const updated = await useCase.execute(
+        {
+          id: "INQ-SMAN4BDG",
+          status: "CONTACTED",
+        },
+        "CMS_ADMIN",
+      );
 
       // Assert
       expect(updated.status).toBe("CONTACTED");
       const persisted = await repository.findById("INQ-SMAN4BDG");
       expect(persisted?.status).toBe("CONTACTED");
+      expect(auditLogger.getRecentEntries(5)[0]).toMatchObject({
+        action: "UPDATE_STATUS",
+        inquiryId: "INQ-SMAN4BDG",
+        actorRole: "CMS_ADMIN",
+        previousStatus: "NEW",
+        nextStatus: "CONTACTED",
+      });
     });
 
     it("should hydrate inquiries from PrismaInquiryAdapter using parameterized calls", async () => {
@@ -107,10 +144,11 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
   });
 
   describe("Negative Scenarios", () => {
-    it("should reject school inquiry with invalid email, short phone, or mass-assignment fields", async () => {
+    it("should reject school inquiry with invalid email, short phone, or mass-assignment fields without recording audit logs", async () => {
       // Arrange
       const repository = new InMemoryInquiryAdapter([]);
-      const useCase = new SubmitSchoolInquiryUseCase(repository);
+      const auditLogger = createFakeInquiryAuditLogger();
+      const useCase = new SubmitSchoolInquiryUseCase(repository, auditLogger);
       const badEmailInput = {
         schoolName: "SMP Harapan",
         contactName: "Ahmad",
@@ -136,6 +174,42 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
       // Assert
       await expect(badEmailCall).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
       await expect(massAssignCall).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+      expect(auditLogger.events).toHaveLength(0);
+    });
+
+    it("should reject illegal status transitions from CLOSED back to active statuses", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter();
+      const auditLogger = createFakeInquiryAuditLogger();
+      const useCase = new UpdateInquiryStatusUseCase(repository, auditLogger);
+      await useCase.execute({ id: "INQ-SMAN4BDG", status: "CLOSED" }, "CMS_ADMIN");
+      const countAfterClose = auditLogger.events.length;
+
+      // Act
+      const illegalTransition = useCase.execute({ id: "INQ-SMAN4BDG", status: "NEW" }, "CMS_ADMIN");
+
+      // Assert
+      await expect(illegalTransition).rejects.toMatchObject({
+        code: "INVALID_STATUS_TRANSITION",
+      });
+      expect(auditLogger.events).toHaveLength(countAfterClose);
+    });
+
+    it("should reject inquiry status updates from unauthorized non-admin roles (Annex A.5.15)", async () => {
+      // Arrange
+      const repository = new InMemoryInquiryAdapter();
+      const auditLogger = createFakeInquiryAuditLogger();
+      const useCase = new UpdateInquiryStatusUseCase(repository, auditLogger);
+
+      // Act
+      const unauthorizedCall = useCase.execute(
+        { id: "INQ-SMAN4BDG", status: "CONTACTED" },
+        "PUBLIC_VISITOR",
+      );
+
+      // Assert
+      await expect(unauthorizedCall).rejects.toMatchObject({ code: "FORBIDDEN" });
+      expect(auditLogger.events).toHaveLength(0);
     });
 
     it("should throw INQUIRY_NOT_FOUND when updating status of a non-existent inquiry ID", async () => {
@@ -144,7 +218,7 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
       const useCase = new UpdateInquiryStatusUseCase(repository);
 
       // Act
-      const act = () => useCase.execute({ id: "INQ-UNKNOWN", status: "CLOSED" });
+      const act = () => useCase.execute({ id: "INQ-UNKNOWN", status: "CLOSED" }, "CMS_ADMIN");
 
       // Assert
       await expect(act()).rejects.toThrowError(InquiryDomainError);

@@ -277,5 +277,43 @@ describe("Catalog Application Use Cases (Triple A)", () => {
         expect(domainError.message).not.toContain("5432");
       }
     });
+
+    it("should reject catalog create, update, and delete mutations for unauthorized actor roles (Annex A.5.15)", async () => {
+      // Arrange
+      const repository = new InMemoryCatalogAdapter();
+      const audit = createAuditSpy();
+      const createUseCase = new CreateCatalogItemUseCase(repository, audit.logger);
+      const updateUseCase = new UpdateCatalogItemUseCase(repository, audit.logger);
+      const deleteUseCase = new DeleteCatalogItemUseCase(repository, audit.logger);
+
+      // Act
+      const createCall = createUseCase.execute(
+        {
+          kind: "service",
+          name: "Jasa Unauthorized",
+          category: "MAINTENANCE",
+          shortDescription: "Mencoba menambah jasa tanpa peran CMS_ADMIN.",
+          estimatedDuration: "1 Hari",
+          priceAmount: 500_000,
+          currency: "IDR",
+          status: "PUBLISHED",
+        },
+        "PUBLIC_VISITOR",
+      );
+      const updateCall = updateUseCase.execute(
+        { kind: "service", id: "svc-instalasi-server", status: "DRAFT" },
+        "GUEST",
+      );
+      const deleteCall = deleteUseCase.execute(
+        { kind: "service", id: "svc-instalasi-server" },
+        "VIEWER",
+      );
+
+      // Assert
+      await expect(createCall).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(updateCall).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(deleteCall).rejects.toMatchObject({ code: "FORBIDDEN" });
+      expect(audit.events).toHaveLength(0);
+    });
   });
 });

@@ -22,6 +22,13 @@ export class CreateCatalogItemUseCase {
   ) {}
 
   public async execute(rawInput: unknown, actorRole = "CMS_ADMIN"): Promise<CatalogItem> {
+    if (actorRole !== "CMS_ADMIN") {
+      throw new CatalogDomainError(
+        "FORBIDDEN",
+        "Hanya administrator CMS_ADMIN yang berwenang menambahkan item katalog.",
+      );
+    }
+
     const parsed = createCatalogItemInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       const message = parsed.error.issues[0]?.message ?? "Data masukan katalog tidak valid.";

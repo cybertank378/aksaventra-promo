@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Sparkles, Users } from "lucide-react";
+import { Award, CheckCircle2, Users } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
@@ -42,7 +42,7 @@ export function PricingComparisonSection() {
             </Badge>
             <Typography variant="h2">Paket Harga &amp; Lisensi Sekolah Aksaventra</Typography>
             <Typography variant="muted">
-              Skema biaya yang jelas per semester tanpa biaya tersembunyi — mendukung sekolah
+              Skema biaya yang jelas per semester tanpa biaya tersembunyi, mendukung sekolah
               rintisan hingga yayasan multi-kampus.
             </Typography>
           </Flex>
@@ -82,7 +82,7 @@ export function PricingComparisonSection() {
                       </Flex>
                       {plan.isPopular ? (
                         <Badge variant="default">
-                          <Sparkles className="size-3" aria-hidden="true" />
+                          <Award className="size-3" aria-hidden="true" />
                           Paling Populer
                         </Badge>
                       ) : null}

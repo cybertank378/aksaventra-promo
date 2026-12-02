@@ -70,7 +70,7 @@ export function SchoolServicesSection() {
             </Badge>
             <Typography variant="h2">Katalog Jasa &amp; Pendampingan IT Sekolah</Typography>
             <Typography variant="muted">
-              Didampingi langsung oleh engineer pendidikan berpengalaman — mulai dari instalasi
+              Didampingi langsung oleh engineer pendidikan berpengalaman, mulai dari instalasi
               server ujian lokal/cloud, konversi soal HOTS/AKM, hingga pelatihan operator sekolah.
             </Typography>
           </Flex>
