@@ -26,12 +26,17 @@ function isProtectedApiRequest(request: NextRequest): boolean {
   return false;
 }
 
+function isProtectedCustomerApiRequest(request: NextRequest): boolean {
+  const { pathname } = request.nextUrl;
+  return pathname === "/api/customer/inquiries" || pathname.startsWith("/api/customer/inquiries/");
+}
+
 /**
  * Next.js 16 Proxy boundary (ISO/IEC 27001 Annex A.5.15, A.8.5, A.8.28).
- * Enforces no-store/noindex headers on /admin, /login, & API routes and rejects protected API calls
- * that lack a structurally valid session cookie before invoking route handlers.
+ * Enforces no-store/noindex headers on /admin, /login, /portal, & API routes and rejects protected API calls
+ * that lack a structurally valid role-specific session cookie before invoking route handlers.
  * Full cryptographic HMAC-SHA256 & CSRF verification is enforced in (private)/layout.tsx,
- * Server Components, and API Controllers.
+ * (customer)/layout.tsx, Server Components, and API Controllers.
  */
 export function proxy(request: NextRequest): NextResponse {
   const config = getAppConfig();
@@ -53,6 +58,23 @@ export function proxy(request: NextRequest): NextResponse {
     }
   }
 
+  if (isProtectedCustomerApiRequest(request)) {
+    const rawCustomerCookie = request.cookies.get(config.cookies.customerSession)?.value;
+    if (!rawCustomerCookie?.includes(".")) {
+      const unauthorized = NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "Autentikasi akun pelanggan sekolah diperlukan.",
+          },
+        },
+        { status: 401 },
+      );
+      return applyPrivateNoStoreHeaders(unauthorized);
+    }
+  }
+
   return applyPrivateNoStoreHeaders(NextResponse.next());
 }
 
@@ -60,8 +82,10 @@ export const config = {
   matcher: [
     "/admin/:path*",
     "/login/:path*",
+    "/portal/:path*",
     "/api/catalog/:path*",
     "/api/inquiry/:path*",
     "/api/auth/:path*",
+    "/api/customer/:path*",
   ],
 };

@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { GET, POST, PUT } from "@/app/api/inquiry/route";
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getAppConfig } from "@/core/config/app-config";
-import { resetServerInquiryRepository } from "@/modules/inquiry/infrastructure/adapters/in-memory-inquiry-adapter";
-import { getServerInquiryAuditLogger } from "@/modules/inquiry/infrastructure/adapters/structured-inquiry-audit-logger";
+import {
+  getServerInquiryAuditLogger,
+  resetServerInquiryRepository,
+} from "@/modules/inquiry/infrastructure/repo/InquiryRepository";
 
 function createAuthenticatedInquiryRequest(
   method: "GET" | "PUT",

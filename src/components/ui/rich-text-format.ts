@@ -131,7 +131,7 @@ function extractSafeHref(rawAttrs: string): string | undefined {
 }
 
 /**
- * Parses allowlisted HTML output (e.g., from Eddyter) directly into a React-safe AST.
+ * Parses allowlisted HTML output (e.g., from Tiptap) directly into a React-safe AST.
  * Zero dangerouslySetInnerHTML; dangerous tags, event handlers, and javascript: URIs are stripped.
  */
 export function parseSafeHtmlAst(rawHtml: string): readonly RichAstNode[] {
@@ -314,7 +314,7 @@ function renderInlineMarkdownToHtml(text: string): string {
 }
 
 /**
- * Converts Markdown-subset text into clean semantic HTML so Eddyter initializes
+ * Converts Markdown-subset text into clean semantic HTML so Tiptap initializes
  * legacy/seeded content with full WYSIWYG formatting.
  */
 export function markdownSubsetToHtml(raw: string): string {
@@ -402,7 +402,7 @@ export function markdownSubsetToHtml(raw: string): string {
   return htmlBlocks.join("");
 }
 
-export function toEddyterInitialHtml(raw: string): string {
+export function toRichTextInitialHtml(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) {
     return "<p></p>";
@@ -410,5 +410,5 @@ export function toEddyterInitialHtml(raw: string): string {
   if (isHtmlRichText(trimmed)) {
     return trimmed.replace(DANGEROUS_TAG_PAIR_PATTERN, "");
   }
-  return markdownSubsetToHtml(trimmed);
+  return markdownSubsetToHtml(trimmed) || "<p></p>";
 }

@@ -1,13 +1,16 @@
-import { readRuntimeEnv } from "@/core/env";
+import { readRuntimeEnv, type WhatsAppNotificationConfig } from "@/core/env";
 
 export interface ApiEndpointsConfig {
   readonly authSession: string;
   readonly catalog: string;
   readonly inquiry: string;
+  readonly customerAuth: string;
+  readonly customerInquiries: string;
 }
 
 export interface CookieNamesConfig {
   readonly cmsSession: string;
+  readonly customerSession: string;
   readonly csrfToken: string;
 }
 
@@ -26,10 +29,13 @@ export class AppConfigService {
     authSession: "/api/auth/session",
     catalog: "/api/catalog",
     inquiry: "/api/inquiry",
+    customerAuth: "/api/customer/auth",
+    customerInquiries: "/api/customer/inquiries",
   });
 
   public readonly cookies: CookieNamesConfig = Object.freeze({
     cmsSession: "aksaventra_cms_session",
+    customerSession: "aksaventra_customer_session",
     csrfToken: "aksaventra_csrf_token",
   });
 
@@ -71,6 +77,10 @@ export class AppConfigService {
 
   public getCmsAdminPasswordHash(): string | null {
     return readRuntimeEnv().cmsAdminPasswordHash;
+  }
+
+  public getWhatsAppNotificationConfig(): WhatsAppNotificationConfig {
+    return readRuntimeEnv().whatsapp;
   }
 }
 

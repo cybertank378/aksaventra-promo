@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SchoolServicesSection } from "@/sections/promotion/components/school-services-section";
+import { PromotionServicesSection } from "@/sections/promotion/pages/PromotionServicesSection";
 
 export const metadata: Metadata = {
   title: "Layanan Implementasi Sekolah | Aksaventra",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ServicesPage() {
-  return <SchoolServicesSection />;
+  return <PromotionServicesSection />;
 }

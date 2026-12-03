@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
+import { CreateCatalogItemUseCase } from "@/modules/catalog/application/usecases/CreateCatalogItemUseCase";
+import { DeleteCatalogItemUseCase } from "@/modules/catalog/application/usecases/DeleteCatalogItemUseCase";
+import { GetAdminCatalogUseCase } from "@/modules/catalog/application/usecases/GetAdminCatalogUseCase";
+import { GetPublicCatalogUseCase } from "@/modules/catalog/application/usecases/GetPublicCatalogUseCase";
+import { UpdateCatalogItemUseCase } from "@/modules/catalog/application/usecases/UpdateCatalogItemUseCase";
+import { CatalogDomainError } from "@/modules/catalog/domain/entities/CatalogEntity";
 import type {
   AuditLoggerPort,
   CatalogAuditEvent,
-} from "@/modules/catalog/application/ports/audit-logger-port";
-import type { CatalogRepositoryPort } from "@/modules/catalog/application/ports/catalog-repository-port";
-import { CreateCatalogItemUseCase } from "@/modules/catalog/application/use-cases/create-catalog-item-use-case";
-import { DeleteCatalogItemUseCase } from "@/modules/catalog/application/use-cases/delete-catalog-item-use-case";
-import { GetAdminCatalogUseCase } from "@/modules/catalog/application/use-cases/get-admin-catalog-use-case";
-import { GetPublicCatalogUseCase } from "@/modules/catalog/application/use-cases/get-public-catalog-use-case";
-import { UpdateCatalogItemUseCase } from "@/modules/catalog/application/use-cases/update-catalog-item-use-case";
-import { CatalogDomainError } from "@/modules/catalog/domain/errors";
-import { InMemoryCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/in-memory-catalog-adapter";
+  CatalogRepositoryPort,
+} from "@/modules/catalog/domain/interfaces/CatalogInterfaces";
+import { InMemoryCatalogRepository as InMemoryCatalogAdapter } from "@/modules/catalog/infrastructure/repo/CatalogRepository";
 
 function createAuditSpy(): { logger: AuditLoggerPort; events: CatalogAuditEvent[] } {
   const events: CatalogAuditEvent[] = [];

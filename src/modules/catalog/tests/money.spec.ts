@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CatalogDomainError } from "@/modules/catalog/domain/errors";
-import { createMoney, Money } from "@/modules/catalog/domain/money";
+import { CatalogDomainError } from "@/modules/catalog/domain/entities/CatalogEntity";
+import { createMoney, Money } from "@/modules/catalog/domain/value-objects/Money";
 
 describe("Money Value Object (Triple A)", () => {
   describe("Positive Scenarios", () => {

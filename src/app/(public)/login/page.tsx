@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getAppConfig } from "@/core/config/app-config";
-import { CmsLoginView } from "@/sections/cms/components/cms-login-view";
+import { AuthSection } from "@/sections/auth/pages/AuthSection";
 
 export const dynamic = "force-dynamic";
 
@@ -30,5 +30,5 @@ export default async function PublicLoginPage() {
     redirect("/admin");
   }
 
-  return <CmsLoginView redirectTo="/admin" />;
+  return <AuthSection mode="admin-login" redirectTo="/admin" />;
 }

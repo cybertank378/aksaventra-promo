@@ -137,6 +137,9 @@
                       "@/modules/inquiry",
                       "@/modules/inquiry/**",
                       "**/modules/inquiry/**",
+                      "@/modules/customer",
+                      "@/modules/customer/**",
+                      "**/modules/customer/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
@@ -178,10 +181,13 @@
                       "@/modules/inquiry",
                       "@/modules/inquiry/**",
                       "**/modules/inquiry/**",
+                      "@/modules/customer",
+                      "@/modules/customer/**",
+                      "**/modules/customer/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling module inquiry."
+                    "message": "Catalog Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling modules."
                   }
                 ]
               }
@@ -191,7 +197,11 @@
       }
     },
     {
-      "includes": ["src/modules/catalog/infrastructure/**", "src/modules/catalog/tests/**"],
+      "includes": [
+        "src/modules/catalog/infrastructure/**",
+        "src/modules/catalog/presentation/**",
+        "src/modules/catalog/tests/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -204,6 +214,9 @@
                       "@/modules/inquiry",
                       "@/modules/inquiry/**",
                       "**/modules/inquiry/**",
+                      "@/modules/customer",
+                      "@/modules/customer/**",
+                      "**/modules/customer/**",
                       "@/sections",
                       "@/sections/**",
                       "**/sections/**",
@@ -211,7 +224,7 @@
                       "@/app/**",
                       "**/app/**"
                     ],
-                    "message": "Hexagonal Architecture violation: src/modules/catalog must never import from src/sections/, src/app/, or sibling module inquiry."
+                    "message": "Hexagonal Architecture violation: src/modules/catalog must never import from src/sections/, src/app/, or sibling modules."
                   }
                 ]
               }
@@ -250,6 +263,9 @@
                       "@/modules/catalog",
                       "@/modules/catalog/**",
                       "**/modules/catalog/**",
+                      "@/modules/customer",
+                      "@/modules/customer/**",
+                      "**/modules/customer/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
@@ -291,10 +307,13 @@
                       "@/modules/catalog",
                       "@/modules/catalog/**",
                       "**/modules/catalog/**",
+                      "@/modules/customer",
+                      "@/modules/customer/**",
+                      "**/modules/customer/**",
                       "@radix-ui/**",
                       "lucide-react"
                     ],
-                    "message": "Inquiry Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling module catalog."
+                    "message": "Inquiry Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling modules."
                   }
                 ]
               }
@@ -304,7 +323,11 @@
       }
     },
     {
-      "includes": ["src/modules/inquiry/infrastructure/**", "src/modules/inquiry/tests/**"],
+      "includes": [
+        "src/modules/inquiry/infrastructure/**",
+        "src/modules/inquiry/presentation/**",
+        "src/modules/inquiry/tests/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -317,6 +340,9 @@
                       "@/modules/catalog",
                       "@/modules/catalog/**",
                       "**/modules/catalog/**",
+                      "@/modules/customer",
+                      "@/modules/customer/**",
+                      "**/modules/customer/**",
                       "@/sections",
                       "@/sections/**",
                       "**/sections/**",
@@ -324,7 +350,7 @@
                       "@/app/**",
                       "**/app/**"
                     ],
-                    "message": "Hexagonal Architecture violation: src/modules/inquiry must never import from src/sections/, src/app/, or sibling module catalog."
+                    "message": "Hexagonal Architecture violation: src/modules/inquiry must never import from src/sections/, src/app/, or sibling modules."
                   }
                 ]
               }
@@ -334,7 +360,7 @@
       }
     },
     {
-      "includes": ["src/sections/promotion/**"],
+      "includes": ["src/modules/customer/domain/**"],
       "linter": {
         "rules": {
           "style": {
@@ -344,12 +370,32 @@
                 "patterns": [
                   {
                     "group": [
-                      "@/sections/cms",
-                      "@/sections/cms/**",
-                      "**/sections/cms/**",
-                      "../cms/**"
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "next",
+                      "next/**",
+                      "zod",
+                      "@/core",
+                      "@/core/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**",
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@/modules/inquiry",
+                      "@/modules/inquiry/**",
+                      "**/modules/inquiry/**",
+                      "@radix-ui/**",
+                      "lucide-react"
                     ],
-                    "message": "Section Autonomy violation: src/sections/promotion must not import from sibling section cms."
+                    "message": "Pure Customer Domain violation: domain/ must remain pure TypeScript with zero framework, core, UI, app, section, or sibling module imports."
                   }
                 ]
               }
@@ -359,7 +405,88 @@
       }
     },
     {
-      "includes": ["src/sections/cms/**"],
+      "includes": ["src/modules/customer/application/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/**",
+                      "next",
+                      "next/**",
+                      "@/core",
+                      "@/core/**",
+                      "@/components",
+                      "@/components/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**",
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@/modules/inquiry",
+                      "@/modules/inquiry/**",
+                      "**/modules/inquiry/**",
+                      "@radix-ui/**",
+                      "lucide-react"
+                    ],
+                    "message": "Customer Application violation: application/ must not depend on Next.js, React, core infrastructure, UI components, sections, app, or sibling modules."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/modules/customer/infrastructure/**",
+        "src/modules/customer/presentation/**",
+        "src/modules/customer/tests/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/modules/catalog",
+                      "@/modules/catalog/**",
+                      "**/modules/catalog/**",
+                      "@/modules/inquiry",
+                      "@/modules/inquiry/**",
+                      "**/modules/inquiry/**",
+                      "@/sections",
+                      "@/sections/**",
+                      "**/sections/**",
+                      "@/app",
+                      "@/app/**",
+                      "**/app/**"
+                    ],
+                    "message": "Hexagonal Architecture violation: src/modules/customer must never import from src/sections/, src/app/, or sibling modules."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/auth/atoms/**"],
       "linter": {
         "rules": {
           "style": {
@@ -372,9 +499,488 @@
                       "@/sections/promotion",
                       "@/sections/promotion/**",
                       "**/sections/promotion/**",
-                      "../promotion/**"
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/auth/molecules/**",
+                      "@/sections/auth/organisms/**",
+                      "@/sections/auth/pages/**"
                     ],
-                    "message": "Section Autonomy violation: src/sections/cms must not import from sibling section promotion."
+                    "message": "Atomic Design / Section Autonomy violation: auth/atoms must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/auth/molecules/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/auth/organisms/**",
+                      "@/sections/auth/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: auth/molecules must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/auth/organisms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/auth/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: auth/organisms must not import sibling sections or pages/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/auth/pages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/auth must not import from sibling sections promotion, cms, or portal."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/promotion/atoms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/promotion/molecules/**",
+                      "@/sections/promotion/organisms/**",
+                      "@/sections/promotion/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: promotion/atoms must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/promotion/molecules/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/promotion/organisms/**",
+                      "@/sections/promotion/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: promotion/molecules must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/promotion/organisms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/promotion/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: promotion/organisms must not import sibling sections or pages/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/promotion/pages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/promotion must not import from sibling sections auth, cms, or portal."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/cms/atoms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/cms/molecules/**",
+                      "@/sections/cms/organisms/**",
+                      "@/sections/cms/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: cms/atoms must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/cms/molecules/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/cms/organisms/**",
+                      "@/sections/cms/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: cms/molecules must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/cms/organisms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**",
+                      "@/sections/cms/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: cms/organisms must not import sibling sections or pages/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/cms/pages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/portal",
+                      "@/sections/portal/**",
+                      "**/sections/portal/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/cms must not import from sibling sections auth, promotion, or portal."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/portal/atoms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal/molecules/**",
+                      "@/sections/portal/organisms/**",
+                      "@/sections/portal/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: portal/atoms must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/portal/molecules/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal/organisms/**",
+                      "@/sections/portal/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: portal/molecules must not import sibling sections or higher Atomic layers."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/portal/organisms/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**",
+                      "@/sections/portal/pages/**"
+                    ],
+                    "message": "Atomic Design / Section Autonomy violation: portal/organisms must not import sibling sections or pages/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sections/portal/pages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/sections/auth",
+                      "@/sections/auth/**",
+                      "**/sections/auth/**",
+                      "@/sections/promotion",
+                      "@/sections/promotion/**",
+                      "**/sections/promotion/**",
+                      "@/sections/cms",
+                      "@/sections/cms/**",
+                      "**/sections/cms/**"
+                    ],
+                    "message": "Section Autonomy violation: src/sections/portal must not import from sibling sections auth, promotion, or cms."
                   }
                 ]
               }

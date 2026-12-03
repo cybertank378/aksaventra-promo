@@ -1,19 +1,8 @@
 import type { NextConfig } from "next";
+import { buildContentSecurityPolicy } from "./src/core/config/csp-policy";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
-
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "img-src 'self' data: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
-  "connect-src 'self' https://api.eddyter.com https://agent-api.eddyter.com https://api.cteditor.com",
-].join("; ");
+const contentSecurityPolicy = buildContentSecurityPolicy({ isDevelopment });
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },

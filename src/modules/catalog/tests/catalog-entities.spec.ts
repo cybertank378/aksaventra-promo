@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CatalogDomainError } from "@/modules/catalog/domain/errors";
-import { createPricingPlan } from "@/modules/catalog/domain/pricing-plan";
-import { createProductOverview } from "@/modules/catalog/domain/product-overview";
-import { createSchoolService } from "@/modules/catalog/domain/school-service";
+import {
+  CatalogDomainError,
+  createPricingPlan,
+  createProductOverview,
+  createSchoolService,
+} from "@/modules/catalog/domain/entities/CatalogEntity";
 
 describe("Catalog Domain Entities (Triple A)", () => {
   describe("Positive Scenarios", () => {

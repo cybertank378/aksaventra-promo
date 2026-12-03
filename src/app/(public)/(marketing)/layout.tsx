@@ -1,12 +1,10 @@
 import type * as React from "react";
 import { getAppLoggerService } from "@/core/services/app-logger-service";
-import { GetPublicCatalogUseCase } from "@/modules/catalog/application/use-cases/get-public-catalog-use-case";
-import {
-  type CatalogSnapshotDTO,
-  toCatalogSnapshotDTO,
-} from "@/modules/catalog/domain/catalog-snapshot";
-import { resolveCatalogRepository } from "@/modules/catalog/infrastructure/catalog-repository-factory";
-import { PromotionShell } from "@/sections/promotion/components/promotion-shell";
+import { GetPublicCatalogUseCase } from "@/modules/catalog/application/usecases/GetPublicCatalogUseCase";
+import type { CatalogSnapshotDTO } from "@/modules/catalog/domain/dto/CatalogResponseDTO";
+import { toCatalogSnapshotDTO } from "@/modules/catalog/domain/mappers/CatalogMapper";
+import { resolveCatalogRepository } from "@/modules/catalog/infrastructure/repo/CatalogRepository";
+import { PromotionShellSection } from "@/sections/promotion/pages/PromotionShellSection";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +27,5 @@ export default async function MarketingLayout({ children }: MarketingLayoutProps
     });
   }
 
-  return <PromotionShell initialCatalog={initialCatalog}>{children}</PromotionShell>;
+  return <PromotionShellSection initialCatalog={initialCatalog}>{children}</PromotionShellSection>;
 }

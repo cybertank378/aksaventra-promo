@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PromotionHomeView } from "@/sections/promotion/components/promotion-home-view";
+import { PromotionSection } from "@/sections/promotion/pages/PromotionSection";
 
 export const metadata: Metadata = {
   title: "Aksaventra | Ekosistem Ujian & Digitalisasi Sekolah",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PublicHomePage() {
-  return <PromotionHomeView />;
+  return <PromotionSection />;
 }

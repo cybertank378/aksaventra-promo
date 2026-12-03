@@ -77,6 +77,9 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
       cy.get<Cypress.Response<string>>("@publicResponse").then((response) => {
         expect(response.status).to.eq(200);
         expect(response.headers).to.have.property("content-security-policy");
+        expect(response.headers["content-security-policy"]).to.not.include("wasm-unsafe-eval");
+        expect(response.headers["content-security-policy"]).to.not.include("eddyter");
+        expect(response.headers["content-security-policy"]).to.include("connect-src 'self'");
         expect(response.headers["x-frame-options"]).to.eq("DENY");
         expect(response.headers["x-content-type-options"]).to.eq("nosniff");
         expect(response.headers["referrer-policy"]).to.eq("strict-origin-when-cross-origin");
@@ -151,19 +154,23 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
       cy.get('[data-testid="service-card"]').should("have.length.at.least", 1);
       cy.get('[data-testid="service-search-input"]').clear();
 
-      // Act — Navigate to independent /harga page and submit school inquiry
+      // Act — Navigate to independent /harga page and submit school inquiry via dedicated /konsultasi page (no modal)
       cy.get('[data-testid="nav-link-harga"]').click();
       cy.location("pathname").should("eq", "/harga");
       cy.get('[data-testid="pricing-comparison-section"]').should("be.visible");
       cy.get('[data-testid="pricing-card"]').should("have.length.at.least", 3);
       cy.contains("Paling Populer").should("be.visible");
       cy.get('[data-testid="pricing-card"]').first().find("button").click();
-      cy.get('[data-testid="school-inquiry-modal"]').should("be.visible");
+      cy.location("pathname").should("eq", "/konsultasi");
+      cy.get('[data-testid="school-inquiry-modal"]').should("not.exist");
+      cy.get('[data-testid="promotion-consultation-section"]').should("be.visible");
+      cy.get('[data-testid="school-inquiry-form"]').should("be.visible");
       cy.get('[data-testid="inquiry-school-input"]').type(e2eSchoolName);
       cy.get('[data-testid="inquiry-contact-input"]').type("Ibu Dewi Kartika (Wakasek Kurikulum)");
       cy.get('[data-testid="inquiry-email-input"]').type("kurikulum@sman9nusantara.sch.id");
       cy.get('[data-testid="inquiry-phone-input"]').type("+62 812-9000-4567");
       cy.get('[data-testid="inquiry-students-select"]').select("600 – 1.000 siswa");
+      cy.get('[data-testid="inquiry-schedule-input"]').type("Kamis, 10.00 WIB via Zoom");
       cy.get('[data-testid="inquiry-notes-input"]').type(
         "Persiapan asesmen serentak berbasis CBT dan pendampingan operator lab.",
       );
@@ -174,7 +181,6 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
       cy.get('[data-testid="inquiry-success-alert"]')
         .should("be.visible")
         .and("contain.text", "INQ-");
-      cy.contains("button", "Selesai").click();
 
       cy.visit("/");
       cy.viewport(390, 844);
@@ -189,7 +195,15 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
       cy.get('[data-testid="mobile-nav-toggle"]').click();
 
       // Assert — Strictly zero horizontal scroll & symmetric left/right margins across all public routes & viewports
-      const routesToCheck = ["/", "/fitur", "/layanan", "/harga", "/login"] as const;
+      const routesToCheck = [
+        "/",
+        "/fitur",
+        "/layanan",
+        "/harga",
+        "/konsultasi",
+        "/login",
+        "/portal/login",
+      ] as const;
       const viewportsToCheck: readonly [number, number][] = [
         [360, 800],
         [768, 1024],
@@ -218,7 +232,7 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
             expect(htmlStyle.overscrollBehaviorX).to.eq("none");
             expect(bodyStyle.overscrollBehaviorX).to.eq("none");
 
-            if (route !== "/login") {
+            if (route !== "/login" && route !== "/portal/login") {
               const cw = win.document.documentElement.clientWidth;
               const headerContainer = win.document.querySelector("header > div");
               if (headerContainer) {
@@ -350,7 +364,11 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
         cy.get('[data-testid="cms-workspace"]').should("be.visible");
         cy.get('[data-testid="admin-sidebar"] [data-testid="cms-tab-inquiries"]').click();
         cy.get('[data-testid="cms-inquiries-panel"]').should("be.visible");
+        cy.get('[data-testid="cms-whatsapp-status-banner"]').should("be.visible");
         cy.contains("tr", e2eSchoolName).within(() => {
+          cy.get('[data-testid^="cms-inquiry-wa-followup-"]')
+            .should("have.attr", "href")
+            .and("include", "https://wa.me/6281290004567");
           cy.get("select").select("DEMO_SCHEDULED");
         });
 
@@ -401,6 +419,118 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
         // Assert — E2E service deleted cleanly
         cy.wait("@deleteService").its("response.statusCode").should("eq", 200);
         cy.contains("tr", e2eServiceName).should("not.exist");
+      });
+    });
+
+    it("should register a school customer at /portal/login, submit Demo & Partnership requests inside /portal, sync status with /admin, and maintain zero horizontal scroll", () => {
+      withCmsCredentials(({ email: adminEmail, password: adminPassword }) => {
+        // Arrange
+        const customerEmail = `portal.${runId.toLowerCase()}@smanharapan.sch.id`;
+        const customerSchool = `SMA Harapan Digital ${runId}`;
+        const partnershipTopic = `Kerja Sama & RAB BOS ${runId}`;
+
+        // Negative guard check: unauthenticated /api/customer/inquiries returns 401 & /portal redirects to /portal/login
+        cy.request({
+          url: "/api/customer/inquiries",
+          failOnStatusCode: false,
+        })
+          .its("status")
+          .should("eq", 401);
+
+        cy.visit("/portal");
+        cy.location("pathname").should("eq", "/portal/login");
+        cy.get('[data-testid="portal-auth-view"]').should("be.visible");
+
+        // Act — Register a brand-new school account
+        cy.intercept("POST", "/api/customer/auth").as("customerRegister");
+        cy.intercept("GET", "/api/customer/inquiries").as("loadCustomerInquiries");
+        cy.get('[data-testid="portal-auth-tab-register"]').click();
+        cy.get('[data-testid="portal-register-school"]').type(customerSchool);
+        cy.get('[data-testid="portal-register-contact"]').type(
+          "Drs. Budi Pratama (Kepala Sekolah)",
+        );
+        cy.get('[data-testid="portal-register-phone"]').type("+62 812-8800-7711");
+        cy.get('[data-testid="portal-register-email"]').type(customerEmail);
+        cy.get('[data-testid="portal-register-students"]').select("600 – 1.000 siswa");
+        cy.get('[data-testid="portal-register-password"]').type("PortalSekolah#2026", {
+          log: false,
+        });
+        cy.get('[data-testid="portal-register-confirm-password"]').type("PortalSekolah#2026", {
+          log: false,
+        });
+        cy.get('[data-testid="portal-register-open-terms-btn"]').click();
+        cy.get('[data-testid="auth-terms-modal"]').should("be.visible");
+        cy.get('[data-testid="auth-terms-scroll-area"]').scrollTo("bottom");
+        cy.get('[data-testid="auth-terms-agree-checkbox"]').check({ force: true });
+        cy.get('[data-testid="auth-terms-confirm-btn"]').click();
+        cy.get('[data-testid="portal-register-submit"]').click();
+
+        // Assert — Redirected to /portal with dedicated sidebar & topbar
+        cy.wait("@customerRegister").its("response.statusCode").should("eq", 201);
+        cy.location("pathname").should("eq", "/portal");
+        cy.wait("@loadCustomerInquiries").its("response.statusCode").should("eq", 200);
+        cy.get('[data-testid="portal-workspace"]').should("be.visible");
+        cy.get('[data-testid="portal-sidebar"]').should("be.visible");
+        cy.get('[data-testid="portal-topbar"]').should("be.visible");
+
+        // Act — Submit a Demo request inside /portal
+        cy.intercept("POST", "/api/customer/inquiries").as("submitPortalRequest");
+        cy.get('[data-testid="portal-sidebar"] [data-testid="portal-nav-demo"]').click();
+        cy.get('[data-testid="portal-demo-panel"]').should("be.visible");
+        cy.get('[data-testid="portal-request-notes"]').type(
+          "Simulasi CBT serentak 400 siswa pada lab komputer sekolah.",
+        );
+        cy.get('[data-testid="portal-request-submit"]').click();
+        cy.wait("@submitPortalRequest").its("response.statusCode").should("eq", 201);
+        cy.get('[data-testid="portal-request-receipt"]').should("be.visible");
+
+        // Act — Submit a Partnership & RAB request inside /portal
+        cy.get('[data-testid="portal-sidebar"] [data-testid="portal-nav-partnership"]').click();
+        cy.get('[data-testid="portal-partnership-panel"]').should("be.visible");
+        cy.get('[data-testid="portal-request-topic"]').clear().type(partnershipTopic);
+        cy.get('[data-testid="portal-request-notes"]').type(
+          "Membutuhkan proposal tahunan dan draf RAB untuk pengajuan dana BOS.",
+        );
+        cy.get('[data-testid="portal-request-submit"]').click();
+        cy.wait("@submitPortalRequest").its("response.statusCode").should("eq", 201);
+        cy.get('[data-testid="portal-receipt-history-btn"]').click();
+
+        // Assert — Both Demo and Partnership appear in History with zero horizontal overflow at 360px & 1280px
+        cy.get('[data-testid="portal-history-panel"]').should("be.visible");
+        cy.get('[data-testid="portal-filter-partnership"]').click();
+        cy.contains(partnershipTopic).should("be.visible");
+        cy.contains("Kerja Sama & RAB").should("be.visible");
+
+        for (const width of [360, 1280] as const) {
+          cy.viewport(width, 800);
+          cy.window().then((win) => {
+            win.scrollTo(200, 0);
+            expect(win.scrollX, `/portal @ ${width}px scrollX`).to.eq(0);
+            expect(win.document.documentElement.scrollWidth).to.be.at.most(win.innerWidth);
+          });
+        }
+        cy.viewport(1280, 800);
+
+        // Act — Admin logs into /admin, sees the customer's Partnership inquiry, and updates status to DEMO_SCHEDULED
+        loginToAdmin(adminEmail, adminPassword);
+        cy.intercept("PUT", "/api/inquiry").as("adminUpdateCustomerInquiry");
+        cy.get('[data-testid="admin-sidebar"] [data-testid="cms-tab-inquiries"]').click();
+        cy.get('[data-testid="cms-inquiries-panel"]').should("be.visible");
+        cy.contains("tr", partnershipTopic)
+          .should("be.visible")
+          .and("contain.text", "Kerja Sama & RAB")
+          .within(() => {
+            cy.get("select").select("DEMO_SCHEDULED");
+          });
+        cy.wait("@adminUpdateCustomerInquiry").its("response.statusCode").should("eq", 200);
+
+        // Assert — Customer returns to /portal and immediately sees the synced status from Admin
+        cy.visit("/portal");
+        cy.get('[data-testid="portal-workspace"]').should("be.visible");
+        cy.get('[data-testid="portal-sidebar"] [data-testid="portal-nav-history"]').click();
+        cy.contains('[data-testid^="portal-inquiry-card-"]', partnershipTopic)
+          .should("be.visible")
+          .and("contain.text", "Jadwal Demo");
       });
     });
   });

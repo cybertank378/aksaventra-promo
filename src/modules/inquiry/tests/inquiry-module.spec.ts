@@ -1,19 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
+import { ListSchoolInquiriesUseCase } from "@/modules/inquiry/application/usecases/ListSchoolInquiriesUseCase";
+import { SubmitSchoolInquiryUseCase } from "@/modules/inquiry/application/usecases/SubmitSchoolInquiryUseCase";
+import { UpdateInquiryStatusUseCase } from "@/modules/inquiry/application/usecases/UpdateInquiryStatusUseCase";
+import { InquiryDomainError } from "@/modules/inquiry/domain/entities/InquiryEntity";
 import type {
   InquiryAuditEvent,
   InquiryAuditLoggerPort,
-} from "@/modules/inquiry/application/ports/inquiry-audit-logger-port";
-import type { InquiryRepositoryPort } from "@/modules/inquiry/application/ports/inquiry-repository-port";
-import { ListSchoolInquiriesUseCase } from "@/modules/inquiry/application/use-cases/list-school-inquiries-use-case";
-import { SubmitSchoolInquiryUseCase } from "@/modules/inquiry/application/use-cases/submit-school-inquiry-use-case";
-import { UpdateInquiryStatusUseCase } from "@/modules/inquiry/application/use-cases/update-inquiry-status-use-case";
-import { InquiryDomainError } from "@/modules/inquiry/domain/errors";
-import { InMemoryInquiryAdapter } from "@/modules/inquiry/infrastructure/adapters/in-memory-inquiry-adapter";
+  InquiryRepositoryPort,
+} from "@/modules/inquiry/domain/interfaces/InquiryInterfaces";
 import {
+  InMemoryInquiryRepository as InMemoryInquiryAdapter,
   type InquiryPrismaClient,
-  PrismaInquiryAdapter,
-} from "@/modules/inquiry/infrastructure/adapters/prisma-inquiry-adapter";
-import { StructuredInquiryAuditLogger } from "@/modules/inquiry/infrastructure/adapters/structured-inquiry-audit-logger";
+  PrismaInquiryRepository as PrismaInquiryAdapter,
+  StructuredInquiryAuditLogger,
+} from "@/modules/inquiry/infrastructure/repo/InquiryRepository";
 
 function createFakeInquiryAuditLogger(): InquiryAuditLoggerPort & {
   readonly events: InquiryAuditEvent[];
@@ -115,14 +115,18 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
           findMany: vi.fn().mockResolvedValue([
             {
               id: "INQ-PRISMA1",
+              requestType: "PARTNERSHIP",
               schoolName: "SMK Bina Bangsa",
               contactName: "Siti Rahma",
               email: "info@smkbinabangsa.sch.id",
               phone: "081234567890",
               studentCount: "300 – 600 siswa",
               topic: "Instalasi Server CBT",
+              selectedPlanOrService: "Paket Sekolah Mandiri",
+              preferredSchedule: "Semester Ganjil",
               notes: null,
               status: "NEW",
+              customerId: "CUST-BINABANGSA",
               createdAt: now,
               updatedAt: now,
             },
@@ -229,6 +233,7 @@ describe("Inquiry Autonomous Module (Triple A)", () => {
       // Arrange
       const failingRepo: InquiryRepositoryPort = {
         findAll: vi.fn().mockRejectedValue(new Error("ECONNREFUSED pg://10.0.0.8")),
+        findByCustomer: vi.fn().mockRejectedValue(new Error("ECONNREFUSED pg://10.0.0.8")),
         findById: vi.fn().mockRejectedValue(new Error("DB timeout")),
         save: vi.fn().mockRejectedValue(new Error("DB timeout")),
       };

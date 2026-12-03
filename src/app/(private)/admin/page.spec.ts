@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getAppConfig } from "@/core/config/app-config";
 import { proxy } from "@/proxy";
-import { CmsDashboardSection } from "@/sections/cms/components/cms-dashboard-section";
-import { CmsLoginView } from "@/sections/cms/components/cms-login-view";
+import { AuthSection } from "@/sections/auth/pages/AuthSection";
+import { CmsSection } from "@/sections/cms/pages/CmsSection";
 
 const cookieValues = new Map<string, string>();
 const redirectErrorPrefix = "NEXT_REDIRECT:";
@@ -53,7 +53,7 @@ describe("Private/Public Route Group HMAC-SHA256 Auth Boundary (Triple A)", () =
 
       // Assert
       expect(layoutOutput).toBe("private-child");
-      expect(adminElement.type).toBe(CmsDashboardSection);
+      expect(adminElement.type).toBe(CmsSection);
       expect(adminElement.props).toMatchObject({
         initialSession: {
           authenticated: true,
@@ -63,7 +63,7 @@ describe("Private/Public Route Group HMAC-SHA256 Auth Boundary (Triple A)", () =
       expect(loginRedirectTarget).toBe(`${redirectErrorPrefix}/admin`);
     });
 
-    it("should render CmsLoginView on /login when no session cookie is present", async () => {
+    it("should render AuthSection in admin-login mode on /login when no session cookie is present", async () => {
       // Arrange
       cookieValues.clear();
 
@@ -71,8 +71,9 @@ describe("Private/Public Route Group HMAC-SHA256 Auth Boundary (Triple A)", () =
       const loginElement = await PublicLoginPage();
 
       // Assert
-      expect(loginElement.type).toBe(CmsLoginView);
+      expect(loginElement.type).toBe(AuthSection);
       expect(loginElement.props).toMatchObject({
+        mode: "admin-login",
         redirectTo: "/admin",
       });
     });

@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DELETE, GET, POST, PUT } from "@/app/api/catalog/route";
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getAppConfig } from "@/core/config/app-config";
-import { resetServerCatalogRepository } from "@/modules/catalog/infrastructure/adapters/in-memory-catalog-adapter";
-import { getServerAuditLogger } from "@/modules/catalog/infrastructure/adapters/structured-audit-logger";
+import {
+  getServerAuditLogger,
+  resetServerCatalogRepository,
+} from "@/modules/catalog/infrastructure/repo/CatalogRepository";
 
 function createAuthorizedRequest(
   url: string,

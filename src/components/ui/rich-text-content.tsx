@@ -320,7 +320,7 @@ export interface RichTextContentProps {
 
 /**
  * ISO/IEC 27001 Annex A.8.28 XSS-safe Rich Text Renderer.
- * Supports BOTH Eddyter sanitized HTML AST and Markdown-subset directly into React nodes
+ * Supports BOTH Tiptap sanitized HTML AST and Markdown-subset directly into React nodes
  * without dangerouslySetInnerHTML.
  */
 export function RichTextContent({ content, className, inline = false }: RichTextContentProps) {

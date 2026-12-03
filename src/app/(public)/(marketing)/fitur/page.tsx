@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProductOverviewSection } from "@/sections/promotion/components/product-overview-section";
+import { PromotionDetailSection } from "@/sections/promotion/pages/PromotionDetailSection";
 
 export const metadata: Metadata = {
   title: "Fitur Aplikasi | Aksaventra",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function FeaturesPage() {
-  return <ProductOverviewSection />;
+  return <PromotionDetailSection />;
 }

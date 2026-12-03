@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getAppConfig } from "@/core/config/app-config";
-import { CmsDashboardSection } from "@/sections/cms/components/cms-dashboard-section";
+import { CmsSection } from "@/sections/cms/pages/CmsSection";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function PrivateAdminPage() {
   }
 
   return (
-    <CmsDashboardSection
+    <CmsSection
       initialSession={{
         authenticated: true,
         role: verifiedSession.role,

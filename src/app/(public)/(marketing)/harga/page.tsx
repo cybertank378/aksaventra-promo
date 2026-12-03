@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PricingComparisonSection } from "@/sections/promotion/components/pricing-comparison-section";
+import { PromotionPricingSection } from "@/sections/promotion/pages/PromotionPricingSection";
 
 export const metadata: Metadata = {
   title: "Paket Harga & Lisensi | Aksaventra",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PricingPage() {
-  return <PricingComparisonSection />;
+  return <PromotionPricingSection />;
 }

@@ -1,15 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSchoolService } from "@/modules/catalog/domain/school-service";
-import { InMemoryCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/in-memory-catalog-adapter";
+import { createSchoolService } from "@/modules/catalog/domain/entities/CatalogEntity";
 import {
   type AuditLogPrismaClient,
-  PrismaAuditLogger,
-} from "@/modules/catalog/infrastructure/adapters/prisma-audit-logger";
-import {
   type CatalogPrismaClient,
-  PrismaCatalogAdapter,
-} from "@/modules/catalog/infrastructure/adapters/prisma-catalog-adapter";
-import { ResilientDevCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/resilient-dev-catalog-adapter";
+  InMemoryCatalogRepository as InMemoryCatalogAdapter,
+  PrismaAuditLogger,
+  PrismaCatalogRepository as PrismaCatalogAdapter,
+  ResilientDevCatalogRepository as ResilientDevCatalogAdapter,
+} from "@/modules/catalog/infrastructure/repo/CatalogRepository";
 
 function createMockCatalogPrismaClient(): CatalogPrismaClient {
   const now = new Date("2026-04-01T08:00:00.000Z");

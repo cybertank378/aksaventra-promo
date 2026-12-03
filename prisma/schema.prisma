@@ -47,6 +47,11 @@ enum InquiryStatus {
   CLOSED
 }
 
+enum InquiryRequestType {
+  DEMO
+  PARTNERSHIP
+}
+
 model ProductOverviewRecord {
   id         String            @id
   title      String
@@ -122,20 +127,43 @@ model CmsAdminUserRecord {
   @@map("cms_admin_users")
 }
 
-model SchoolInquiryRecord {
-  id           String        @id
+model CustomerUserRecord {
+  id           String   @id @default(cuid())
   schoolName   String
   contactName  String
-  email        String
+  email        String   @unique
   phone        String
   studentCount String
-  topic        String
-  notes        String?
-  status       InquiryStatus @default(NEW)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  passwordHash String
+  role         String   @default("CUSTOMER")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, createdAt])
+  @@map("customer_users")
+}
+
+model SchoolInquiryRecord {
+  id                    String             @id
+  requestType           InquiryRequestType @default(DEMO)
+  schoolName            String
+  contactName           String
+  email                 String
+  phone                 String
+  studentCount          String
+  topic                 String
+  selectedPlanOrService String?
+  preferredSchedule     String?
+  notes                 String?
+  status                InquiryStatus      @default(NEW)
+  customerId            String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
 
   @@index([status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([email, createdAt])
   @@map("school_inquiries")
 }
 
