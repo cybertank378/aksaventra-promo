@@ -8,6 +8,7 @@ import type { CatalogSnapshot } from "@/modules/catalog/domain/catalog-snapshot"
 import type { PricingPlan } from "@/modules/catalog/domain/pricing-plan";
 import type { ProductOverview } from "@/modules/catalog/domain/product-overview";
 import type { SchoolService } from "@/modules/catalog/domain/school-service";
+import type { SiteContentBlock, SiteContentBlockId } from "@/modules/catalog/domain/site-content";
 
 const RETRY_INTERVAL_MS = 30_000;
 
@@ -145,6 +146,20 @@ export class ResilientDevCatalogAdapter implements CatalogRepositoryPort {
     return this.runWithFallback(
       () => this.primary.deletePricingPlan(id),
       () => this.fallback.deletePricingPlan(id),
+    );
+  }
+
+  public findSiteContentById(id: SiteContentBlockId): Promise<SiteContentBlock | null> {
+    return this.runWithFallback(
+      () => this.primary.findSiteContentById(id),
+      () => this.fallback.findSiteContentById(id),
+    );
+  }
+
+  public saveSiteContent(content: SiteContentBlock): Promise<SiteContentBlock> {
+    return this.runWithFallback(
+      () => this.primary.saveSiteContent(content),
+      () => this.fallback.saveSiteContent(content),
     );
   }
 }

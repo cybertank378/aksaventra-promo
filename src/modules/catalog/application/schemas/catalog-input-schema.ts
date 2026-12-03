@@ -4,6 +4,7 @@ import { BILLING_CYCLES } from "@/modules/catalog/domain/pricing-plan";
 import { PRODUCT_ICON_KEYS } from "@/modules/catalog/domain/product-overview";
 import { PUBLICATION_STATUSES } from "@/modules/catalog/domain/publication-status";
 import { SCHOOL_SERVICE_CATEGORIES } from "@/modules/catalog/domain/school-service";
+import { SITE_CONTENT_BLOCK_IDS } from "@/modules/catalog/domain/site-content";
 
 const identifierSchema = z
   .string()
@@ -16,13 +17,13 @@ const safeShortTextSchema = z
   .string()
   .trim()
   .min(3, "Teks wajib diisi minimal 3 karakter.")
-  .max(160, "Teks maksimal 160 karakter.");
+  .max(180, "Teks maksimal 180 karakter.");
 
 const safeLongTextSchema = z
   .string()
   .trim()
   .min(10, "Deskripsi wajib diisi minimal 10 karakter.")
-  .max(1000, "Deskripsi maksimal 1000 karakter.");
+  .max(5000, "Deskripsi maksimal 5000 karakter.");
 
 const priceAmountSchema = z
   .number({ error: "Nominal harga harus berupa angka." })
@@ -113,7 +114,7 @@ export const createPricingPlanInputSchema = z
       .string()
       .trim()
       .min(5, "Deskripsi paket minimal 5 karakter.")
-      .max(400, "Deskripsi paket maksimal 400 karakter."),
+      .max(5000, "Deskripsi paket maksimal 5000 karakter."),
     priceAmount: priceAmountSchema,
     currency: currencySchema,
     billingCycle: z.enum(BILLING_CYCLES, {
@@ -131,13 +132,26 @@ export const updatePricingPlanInputSchema = z
     id: identifierSchema,
     name: safeShortTextSchema.optional(),
     schoolTarget: safeShortTextSchema.optional(),
-    description: z.string().trim().min(5).max(400).optional(),
+    description: z.string().trim().min(5).max(5000).optional(),
     priceAmount: priceAmountSchema.optional(),
     currency: z.enum(SUPPORTED_CURRENCIES).optional(),
     billingCycle: z.enum(BILLING_CYCLES).optional(),
     features: featureListSchema.optional(),
     isPopular: z.boolean().optional(),
     status: publicationStatusSchema.optional(),
+  })
+  .strict();
+
+export const updateSiteContentInputSchema = z
+  .object({
+    kind: z.literal("content"),
+    id: z.enum(SITE_CONTENT_BLOCK_IDS),
+    badge: z.string().trim().max(100).optional(),
+    heading: safeShortTextSchema.optional(),
+    bodyRichText: safeLongTextSchema.optional(),
+    primaryCtaLabel: z.string().trim().max(80).optional(),
+    secondaryCtaLabel: z.string().trim().max(80).optional(),
+    highlights: z.array(z.string().trim().max(180)).max(8).optional(),
   })
   .strict();
 
@@ -151,6 +165,7 @@ export const updateCatalogItemInputSchema = z.discriminatedUnion("kind", [
   updateProductOverviewInputSchema,
   updateSchoolServiceInputSchema,
   updatePricingPlanInputSchema,
+  updateSiteContentInputSchema,
 ]);
 
 export const deleteCatalogItemInputSchema = z

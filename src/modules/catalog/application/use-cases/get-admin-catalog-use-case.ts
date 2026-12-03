@@ -9,6 +9,7 @@ export interface AdminCatalogSummary {
   readonly draftServices: number;
   readonly totalPricingPlans: number;
   readonly publishedPricingPlans: number;
+  readonly totalSiteContents: number;
 }
 
 export interface AdminCatalogResult {
@@ -47,6 +48,7 @@ export class GetAdminCatalogUseCase {
         draftServices: snapshot.services.length - publishedServices,
         totalPricingPlans: snapshot.pricingPlans.length,
         publishedPricingPlans,
+        totalSiteContents: snapshot.siteContents.length,
       }),
     });
   }

@@ -9,10 +9,10 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "object-src 'none'",
   "img-src 'self' data: https:",
-  "font-src 'self' data:",
-  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
-  "connect-src 'self'",
+  "connect-src 'self' https://api.eddyter.com https://agent-api.eddyter.com https://api.cteditor.com",
 ].join("; ");
 
 const securityHeaders = [

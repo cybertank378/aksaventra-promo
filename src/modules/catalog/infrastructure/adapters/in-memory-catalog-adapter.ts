@@ -3,17 +3,20 @@ import type { CatalogSnapshot } from "@/modules/catalog/domain/catalog-snapshot"
 import type { PricingPlan } from "@/modules/catalog/domain/pricing-plan";
 import type { ProductOverview } from "@/modules/catalog/domain/product-overview";
 import type { SchoolService } from "@/modules/catalog/domain/school-service";
+import type { SiteContentBlock, SiteContentBlockId } from "@/modules/catalog/domain/site-content";
 import { createInitialCatalogSeed } from "@/modules/catalog/infrastructure/seed/catalog-seed-data";
 
 export class InMemoryCatalogAdapter implements CatalogRepositoryPort {
   private readonly products: Map<string, ProductOverview>;
   private readonly services: Map<string, SchoolService>;
   private readonly pricingPlans: Map<string, PricingPlan>;
+  private readonly siteContents: Map<SiteContentBlockId, SiteContentBlock>;
 
   constructor(initialSeed: CatalogSnapshot = createInitialCatalogSeed()) {
     this.products = new Map(initialSeed.products.map((item) => [item.id, item]));
     this.services = new Map(initialSeed.services.map((item) => [item.id, item]));
     this.pricingPlans = new Map(initialSeed.pricingPlans.map((item) => [item.id, item]));
+    this.siteContents = new Map(initialSeed.siteContents.map((item) => [item.id, item]));
   }
 
   public async getSnapshot(): Promise<CatalogSnapshot> {
@@ -21,6 +24,7 @@ export class InMemoryCatalogAdapter implements CatalogRepositoryPort {
       products: Object.freeze(Array.from(this.products.values())),
       services: Object.freeze(Array.from(this.services.values())),
       pricingPlans: Object.freeze(Array.from(this.pricingPlans.values())),
+      siteContents: Object.freeze(Array.from(this.siteContents.values())),
     });
   }
 
@@ -61,6 +65,15 @@ export class InMemoryCatalogAdapter implements CatalogRepositoryPort {
 
   public async deletePricingPlan(id: string): Promise<boolean> {
     return this.pricingPlans.delete(id);
+  }
+
+  public async findSiteContentById(id: SiteContentBlockId): Promise<SiteContentBlock | null> {
+    return this.siteContents.get(id) ?? null;
+  }
+
+  public async saveSiteContent(content: SiteContentBlock): Promise<SiteContentBlock> {
+    this.siteContents.set(content.id, content);
+    return content;
   }
 }
 

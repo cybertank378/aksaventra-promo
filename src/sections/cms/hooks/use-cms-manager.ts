@@ -114,6 +114,7 @@ export function useCmsManager(initialSession?: AuthSessionStatus): UseCmsManager
       if (message.toLowerCase().includes("autentikasi")) {
         clearSensitiveState();
         setAuthPhase("unauthenticated");
+        router.replace("/login");
         router.refresh();
         return;
       }
@@ -170,6 +171,7 @@ export function useCmsManager(initialSession?: AuthSessionStatus): UseCmsManager
       clearSensitiveState();
       setAuthPhase("unauthenticated");
       setIsAuthSubmitting(false);
+      router.replace("/login");
       router.refresh();
     }
   }, [clearSensitiveState, router]);

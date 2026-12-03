@@ -4,7 +4,11 @@ import {
   assertPublicationStatus,
   type PublicationStatus,
 } from "@/modules/catalog/domain/publication-status";
-import { sanitizeIdentifier, sanitizePlainText } from "@/modules/catalog/domain/text-sanitizer";
+import {
+  sanitizeIdentifier,
+  sanitizePlainText,
+  sanitizeRichText,
+} from "@/modules/catalog/domain/text-sanitizer";
 
 export const BILLING_CYCLES = ["TRIAL", "BULANAN", "SEMESTER", "TAHUNAN", "CUSTOM"] as const;
 
@@ -74,7 +78,7 @@ export function createPricingPlan(params: CreatePricingPlanParams): PricingPlan 
     );
   }
 
-  const description = sanitizePlainText(params.description);
+  const description = sanitizeRichText(params.description);
   if (description.length < 5) {
     throw new CatalogDomainError(
       "INVALID_ENTITY_FIELD",

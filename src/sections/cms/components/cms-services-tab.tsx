@@ -18,6 +18,8 @@ import { Flex } from "@/components/ui/flex";
 import { Form } from "@/components/ui/form";
 import { Grid } from "@/components/ui/grid";
 import { Input } from "@/components/ui/input";
+import { RichTextContent } from "@/components/ui/rich-text-content";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Select, SelectOption } from "@/components/ui/select";
 import { TableRowSkeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -29,7 +31,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
 import { Typography } from "@/components/ui/typography";
 import { createSchoolServiceInputSchema } from "@/modules/catalog/application/schemas/catalog-input-schema";
 import {
@@ -218,7 +219,7 @@ export function CmsServicesTab() {
   };
 
   return (
-    <Box className="space-y-4" data-testid="cms-services-panel">
+    <Box className="min-w-0 space-y-4" data-testid="cms-services-panel">
       <Card>
         <CardHeader>
           <Flex direction="responsive" align="start" justify="between" gap="md">
@@ -308,9 +309,12 @@ export function CmsServicesTab() {
                           <Typography variant="body" className="font-semibold text-foreground">
                             {service.name}
                           </Typography>
-                          <Typography variant="caption" className="line-clamp-2">
-                            {service.shortDescription}
-                          </Typography>
+                          <Box className="line-clamp-2">
+                            <RichTextContent
+                              content={service.shortDescription}
+                              className="text-xs"
+                            />
+                          </Box>
                         </Flex>
                       </TableCell>
                       <TableCell>
@@ -385,7 +389,7 @@ export function CmsServicesTab() {
       </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-xl" data-testid="cms-service-dialog">
+        <DialogContent className="max-w-2xl" data-testid="cms-service-dialog">
           <DialogHeader>
             <DialogTitle>
               {editingService ? "Edit Jasa Sekolah" : "Tambah Jasa Sekolah Baru"}
@@ -495,22 +499,22 @@ export function CmsServicesTab() {
               </Select>
             </Grid>
 
-            <Textarea
-              label="Deskripsi Singkat Layanan"
+            <RichTextEditor
+              label="Deskripsi Layanan (Rich Text)"
               placeholder="Jelaskan ruang lingkup pendampingan, deliverable, dan dukungan teknis bagi sekolah..."
               required
-              rows={3}
+              minRows={4}
               value={formState.shortDescription}
               error={formErrors.shortDescription}
-              data-testid="cms-service-description"
-              onChange={(event) => {
-                const next = { ...formState, shortDescription: event.target.value };
+              helperText="Mendukung format **tebal**, *miring*, subjudul, daftar poin, dan tautan aman."
+              testId="cms-service-description"
+              onChange={(nextValue) => {
+                const next = { ...formState, shortDescription: nextValue };
                 setFormState(next);
                 if (formErrors.shortDescription) {
                   validateSingleField("shortDescription", next);
                 }
               }}
-              onBlur={() => validateSingleField("shortDescription", formState)}
             />
 
             <DialogFooter>

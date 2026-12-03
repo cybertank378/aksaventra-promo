@@ -37,6 +37,7 @@ enum CatalogItemKind {
   PRODUCT
   SERVICE
   PRICING
+  CONTENT
 }
 
 enum InquiryStatus {
@@ -136,4 +137,20 @@ model SchoolInquiryRecord {
 
   @@index([status, createdAt])
   @@map("school_inquiries")
+}
+
+model SiteContentRecord {
+  id                String   @id
+  pageKey           String
+  badge             String   @default("")
+  heading           String
+  bodyRichText      String
+  primaryCtaLabel   String   @default("")
+  secondaryCtaLabel String   @default("")
+  highlights        String[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([pageKey])
+  @@map("site_contents")
 }

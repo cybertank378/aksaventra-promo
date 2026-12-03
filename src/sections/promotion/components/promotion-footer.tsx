@@ -5,12 +5,21 @@ import { Box } from "@/components/ui/box";
 import { Container } from "@/components/ui/container";
 import { Flex } from "@/components/ui/flex";
 import { AppLink } from "@/components/ui/link";
+import { RichTextContent } from "@/components/ui/rich-text-content";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
+import { usePromotionContext } from "@/sections/promotion/context/promotion-context";
 
 export function PromotionFooter() {
+  const { getSiteContent } = usePromotionContext();
+  const footer = getSiteContent("site-footer");
+
   return (
-    <Box as="footer" className="bg-background py-12 sm:py-14">
+    <Box
+      as="footer"
+      data-testid="promotion-footer"
+      className="border-t border-border bg-background py-12 sm:py-14"
+    >
       <Container size="xl">
         <Flex direction="col" gap="lg">
           <Flex direction="responsive" align="start" justify="between" gap="lg">
@@ -19,57 +28,63 @@ export function PromotionFooter() {
                 <Flex
                   align="center"
                   justify="center"
-                  className="size-8 rounded-lg bg-indigo-600 text-white"
+                  className="size-8 rounded-lg bg-primary text-primary-foreground"
                 >
                   <ShieldCheck className="size-4" aria-hidden="true" />
                 </Flex>
-                <Typography variant="h4" className="tracking-tight text-slate-900">
-                  Aksaventra
+                <Typography variant="h4" className="tracking-tight text-foreground">
+                  {footer?.heading ?? "Aksaventra"}
                 </Typography>
               </Flex>
-              <Typography variant="caption" className="text-slate-600">
-                Ekosistem ujian sekolah berbasis CBT Proctoring, Portable Exam Engine offline-first,
-                integrasi Moodle LMS, dan layanan implementasi IT sekolah.
-              </Typography>
+              {footer?.bodyRichText ? (
+                <RichTextContent
+                  content={footer.bodyRichText}
+                  className="text-xs leading-relaxed text-muted-foreground"
+                />
+              ) : null}
             </Flex>
 
             <Flex align="center" gap="lg" wrap="wrap">
               <AppLink
-                href="#produk"
-                className="text-sm font-medium text-slate-600 no-underline hover:text-slate-900"
+                href="/"
+                className="text-sm font-medium text-muted-foreground no-underline hover:text-foreground"
+              >
+                Beranda
+              </AppLink>
+              <AppLink
+                href="/fitur"
+                className="text-sm font-medium text-muted-foreground no-underline hover:text-foreground"
               >
                 Fitur
               </AppLink>
               <AppLink
-                href="#jasa"
-                className="text-sm font-medium text-slate-600 no-underline hover:text-slate-900"
+                href="/layanan"
+                className="text-sm font-medium text-muted-foreground no-underline hover:text-foreground"
               >
                 Layanan
               </AppLink>
               <AppLink
-                href="#harga"
-                className="text-sm font-medium text-slate-600 no-underline hover:text-slate-900"
+                href="/harga"
+                className="text-sm font-medium text-muted-foreground no-underline hover:text-foreground"
               >
                 Harga
-              </AppLink>
-              <AppLink
-                href="/cms"
-                className="text-sm font-semibold text-indigo-600 no-underline hover:text-indigo-700"
-              >
-                Portal CMS
               </AppLink>
             </Flex>
           </Flex>
 
-          <Separator className="bg-slate-200" />
+          <Separator />
 
           <Flex direction="responsive" align="center" justify="between" gap="sm">
-            <Typography variant="caption" className="text-slate-600">
-              © 2026 Aksaventra EdTech. Seluruh hak cipta dilindungi.
-            </Typography>
-            <Typography variant="caption" className="text-slate-600">
-              CBT Proctoring · Portable Exam Engine · LMS Sync
-            </Typography>
+            {footer?.highlights[0] ? (
+              <Typography variant="caption" className="text-muted-foreground">
+                {footer.highlights[0]}
+              </Typography>
+            ) : null}
+            {footer?.highlights[1] ? (
+              <Typography variant="caption" className="text-muted-foreground">
+                {footer.highlights[1]}
+              </Typography>
+            ) : null}
           </Flex>
         </Flex>
       </Container>

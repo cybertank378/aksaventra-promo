@@ -5,18 +5,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Flex } from "@/components/ui/flex";
 import { Grid } from "@/components/ui/grid";
 import { Input } from "@/components/ui/input";
+import { RichTextContent } from "@/components/ui/rich-text-content";
 import { Select, SelectOption } from "@/components/ui/select";
 import { CardSkeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -32,6 +26,7 @@ import type {
 
 export function SchoolServicesSection() {
   const {
+    getSiteContent,
     filteredServices,
     isLoading,
     errorMessage,
@@ -47,6 +42,8 @@ export function SchoolServicesSection() {
     openInquiryModal,
   } = usePromotionContext();
 
+  const pageContent = getSiteContent("page-layanan");
+
   const categoryOptions: readonly { value: ServiceCategoryFilter; label: string }[] = [
     { value: "ALL", label: "Semua Layanan" },
     ...SCHOOL_SERVICE_CATEGORIES.map((category) => ({
@@ -60,25 +57,26 @@ export function SchoolServicesSection() {
       as="section"
       id="jasa"
       data-testid="school-services-section"
-      className="border-b border-slate-200 bg-background py-16 sm:py-20 lg:py-24"
+      className="border-b border-border bg-background py-16 sm:py-20 lg:py-24"
     >
       <Container size="xl">
         <Flex direction="col" gap="xl">
-          <Flex direction="col" gap="xs" className="max-w-2xl">
-            <Typography variant="caption" tone="primary" className="font-semibold">
-              Layanan Implementasi Sekolah
+          <Flex direction="col" gap="xs" className="max-w-3xl">
+            {pageContent?.badge ? (
+              <Typography variant="caption" tone="primary" className="font-semibold">
+                {pageContent.badge}
+              </Typography>
+            ) : null}
+            <Typography variant="h1" className="tracking-tight text-foreground">
+              {pageContent?.heading ?? ""}
             </Typography>
-            <Typography variant="h2" className="tracking-tight text-slate-900">
-              Katalog Jasa &amp; Pendampingan IT Sekolah
-            </Typography>
-            <Typography variant="muted" className="text-slate-600">
-              Didampingi langsung oleh engineer pendidikan berpengalaman, mulai dari instalasi
-              server ujian lokal/cloud, konversi soal HOTS/AKM, hingga pelatihan operator sekolah.
-            </Typography>
+            {pageContent?.bodyRichText ? (
+              <RichTextContent content={pageContent.bodyRichText} />
+            ) : null}
           </Flex>
 
           <Flex direction="col" gap="md">
-            <Box className="w-fit max-w-full rounded-xl bg-slate-100 p-1">
+            <Box className="w-full rounded-xl bg-muted p-1 sm:w-fit">
               <Flex
                 align="center"
                 gap="xs"
@@ -97,8 +95,8 @@ export function SchoolServicesSection() {
                       data-testid={`category-filter-${option.value}`}
                       className={
                         isActive
-                          ? "rounded-lg bg-white text-slate-900 shadow-xs hover:bg-white"
-                          : "rounded-lg bg-transparent text-slate-600 hover:bg-slate-200/60 hover:text-slate-900"
+                          ? "rounded-lg bg-card text-foreground shadow-xs hover:bg-card"
+                          : "rounded-lg bg-transparent text-muted-foreground hover:bg-background/60 hover:text-foreground"
                       }
                       onClick={() => setSelectedCategory(option.value)}
                     >
@@ -118,18 +116,19 @@ export function SchoolServicesSection() {
                   placeholder="Cari layanan (misal: Server, HOTS/AKM, Workshop)..."
                   aria-label="Cari layanan sekolah"
                   data-testid="service-search-input"
-                  className="border-slate-200 bg-white"
                 />
               </Box>
 
               <Flex align="center" gap="sm">
-                <SlidersHorizontal className="size-4 shrink-0 text-slate-600" aria-hidden="true" />
+                <SlidersHorizontal
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Select
                   aria-label="Urutkan layanan"
                   data-testid="service-sort-select"
                   value={sortOrder}
                   onChange={(event) => setSortOrder(event.target.value as ServiceSortOrder)}
-                  className="border-slate-200 bg-white"
                 >
                   <SelectOption value="default">Urutan Rekomendasi</SelectOption>
                   <SelectOption value="price-asc">Estimasi Biaya: Terendah</SelectOption>
@@ -158,13 +157,13 @@ export function SchoolServicesSection() {
               <CardSkeleton className="min-h-64" />
             </Grid>
           ) : filteredServices.length === 0 ? (
-            <Card className="rounded-2xl border-slate-200 bg-slate-50/70 p-8 shadow-none">
+            <Card className="rounded-2xl border-border bg-surface-secondary p-8 shadow-none">
               <Flex direction="col" align="center" gap="sm" className="text-center">
-                <Search className="size-8 text-slate-600" aria-hidden="true" />
-                <Typography variant="h4" className="text-slate-900">
+                <Search className="size-8 text-muted-foreground" aria-hidden="true" />
+                <Typography variant="h4" className="text-foreground">
                   Layanan Tidak Ditemukan
                 </Typography>
-                <Typography variant="muted" className="max-w-md text-slate-600">
+                <Typography variant="muted" className="max-w-md text-muted-foreground">
                   Tidak ada jasa sekolah yang cocok dengan filter atau kata kunci pencarian saat
                   ini.
                 </Typography>
@@ -180,7 +179,7 @@ export function SchoolServicesSection() {
                 <Card
                   key={service.id}
                   data-testid="service-card"
-                  className="flex h-full flex-col justify-between rounded-2xl border-slate-200 bg-white shadow-none transition-all duration-150 hover:border-indigo-300 hover:shadow-sm"
+                  className="flex h-full flex-col justify-between rounded-2xl border-border bg-card shadow-none transition-all duration-150 hover:border-primary/50 hover:shadow-sm"
                 >
                   <CardHeader className="p-6 pb-4 sm:p-7 sm:pb-4">
                     <Flex align="center" justify="between" gap="sm" wrap="wrap">
@@ -189,29 +188,27 @@ export function SchoolServicesSection() {
                       </Badge>
                       <Badge
                         variant="outline"
-                        className="border-slate-200 bg-slate-50 font-medium text-slate-600"
+                        className="bg-surface-secondary font-medium text-muted-foreground"
                       >
                         <Clock className="size-3.5" aria-hidden="true" />
                         {service.estimatedDuration}
                       </Badge>
                     </Flex>
-                    <CardTitle className="pt-3 text-lg tracking-tight text-slate-900">
+                    <CardTitle className="pt-3 text-lg tracking-tight text-foreground">
                       {service.name}
                     </CardTitle>
                   </CardHeader>
 
                   <CardContent className="flex-1 px-6 pb-6 pt-0 sm:px-7">
-                    <CardDescription className="text-slate-600">
-                      {service.shortDescription}
-                    </CardDescription>
+                    <RichTextContent content={service.shortDescription} />
                   </CardContent>
 
-                  <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-5 sm:px-7">
+                  <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-5 sm:px-7">
                     <Flex direction="col">
-                      <Typography as="span" variant="caption" className="text-slate-600">
+                      <Typography as="span" variant="caption" className="text-muted-foreground">
                         Estimasi Investasi
                       </Typography>
-                      <Typography as="span" variant="h4" className="tracking-tight text-slate-900">
+                      <Typography as="span" variant="h4" className="tracking-tight text-foreground">
                         {service.price.format()}
                       </Typography>
                     </Flex>

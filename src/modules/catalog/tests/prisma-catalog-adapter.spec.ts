@@ -73,6 +73,26 @@ function createMockCatalogPrismaClient(): CatalogPrismaClient {
       upsert: vi.fn(),
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
+    siteContentRecord: {
+      findMany: vi.fn().mockResolvedValue([
+        {
+          id: "home-hero",
+          pageKey: "home",
+          badge: "ISO/IEC 27001 Aligned",
+          heading: "Ujian Sekolah Serentak",
+          bodyRichText: "Platform ujian **Cloud VPS** dan **Mini PC Hybrid**.",
+          primaryCtaLabel: "Jadwalkan Demo",
+          secondaryCtaLabel: "Eksplor Fitur",
+          highlights: ["500 Concurrent Stabil"],
+          updatedAt: now,
+        },
+      ]),
+      findUnique: vi.fn().mockResolvedValue(null),
+      upsert: vi.fn().mockImplementation(async ({ create }) => ({
+        ...create,
+        updatedAt: now,
+      })),
+    },
   };
 }
 
@@ -91,6 +111,8 @@ describe("PrismaCatalogAdapter & PrismaAuditLogger (Triple A)", () => {
       expect(snapshot.products[0]?.title).toBe("Aksaventra CBT Proctoring");
       expect(snapshot.services[0]?.price.amount).toBe(1_850_000);
       expect(snapshot.pricingPlans[0]?.price.format()).toBe("Rp 1.500.000");
+      expect(snapshot.siteContents).toHaveLength(1);
+      expect(snapshot.siteContents[0]?.id).toBe("home-hero");
     });
 
     it("should upsert SchoolService with explicit allowlisted columns and return domain entity", async () => {

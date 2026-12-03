@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --surface-secondary: #f8fafc;
@@ -10,6 +12,7 @@
   --popover-foreground: #0f172a;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
+  --primary-text: #4f46e5;
   --primary-foreground: #ffffff;
   --secondary: #eef2ff;
   --secondary-foreground: #312e81;
@@ -42,6 +45,45 @@
   --radius-xl: 1rem;
 }
 
+.dark {
+  --background: #0b1120;
+  --surface-secondary: #0f172a;
+  --foreground: #f8fafc;
+  --card: #111c30;
+  --card-foreground: #f8fafc;
+  --popover: #111c30;
+  --popover-foreground: #f8fafc;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-text: #818cf8;
+  --primary-foreground: #ffffff;
+  --secondary: #1e1b4b;
+  --secondary-foreground: #e0e7ff;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #312e81;
+  --accent-foreground: #e0e7ff;
+  --success: #34d399;
+  --success-foreground: #052e16;
+  --success-subtle: #064e3b;
+  --success-subtle-foreground: #a7f3d0;
+  --warning: #f59e0b;
+  --warning-foreground: #451a03;
+  --warning-subtle: #451a03;
+  --warning-subtle-foreground: #fde68a;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --destructive-subtle: #4c0519;
+  --destructive-subtle-foreground: #fecdd3;
+  --surface-dark: #020617;
+  --surface-dark-elevated: #0f172a;
+  --surface-dark-foreground: #f8fafc;
+  --surface-dark-muted: #cbd5e1;
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #818cf8;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface-secondary: var(--surface-secondary);
@@ -52,6 +94,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-text: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -95,6 +138,7 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -104,7 +148,22 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+    overscroll-behavior-x: none;
+    touch-action: pan-y pinch-zoom;
     text-rendering: optimizeLegibility;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  .eddyter-aksaventra-host {
+    width: 100%;
+    overflow-x: clip;
   }
 
   h1,
@@ -131,6 +190,20 @@
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
+}
+
+@keyframes aksaventra-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-gentle {
+  animation: aksaventra-float 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

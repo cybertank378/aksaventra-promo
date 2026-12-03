@@ -2,6 +2,7 @@
 
 import { Clock, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Flex } from "@/components/ui/flex";
+import { RichTextContent } from "@/components/ui/rich-text-content";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { SCHOOL_SERVICE_CATEGORY_LABELS } from "@/modules/catalog/domain/school-service";
@@ -43,7 +45,11 @@ export function ServiceDetailDialog() {
                 </Badge>
               </Flex>
               <DialogTitle>{selectedServiceDetail.name}</DialogTitle>
-              <DialogDescription>{selectedServiceDetail.shortDescription}</DialogDescription>
+              <DialogDescription asChild>
+                <Box className="pt-1">
+                  <RichTextContent content={selectedServiceDetail.shortDescription} />
+                </Box>
+              </DialogDescription>
             </DialogHeader>
 
             <Separator />

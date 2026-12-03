@@ -20,6 +20,7 @@ import {
   toPricingPlanDTO,
   toProductOverviewDTO,
   toSchoolServiceDTO,
+  toSiteContentBlockDTO,
 } from "@/modules/catalog/domain/catalog-snapshot";
 import type { ReadableAuditLoggerPort } from "@/modules/catalog/infrastructure/catalog-repository-factory";
 
@@ -40,6 +41,9 @@ function serializeCatalogItem(item: CatalogItem) {
   }
   if (item.kind === "service") {
     return { kind: item.kind, data: toSchoolServiceDTO(item.data) };
+  }
+  if (item.kind === "content") {
+    return { kind: item.kind, data: toSiteContentBlockDTO(item.data) };
   }
   return { kind: item.kind, data: toPricingPlanDTO(item.data) };
 }

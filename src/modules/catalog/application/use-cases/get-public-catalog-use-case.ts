@@ -57,6 +57,7 @@ export class GetPublicCatalogUseCase {
       products: Object.freeze(publishedProducts),
       services: Object.freeze(publishedServices),
       pricingPlans: Object.freeze(publishedPricingPlans),
+      siteContents: snapshot.siteContents,
     });
   }
 }

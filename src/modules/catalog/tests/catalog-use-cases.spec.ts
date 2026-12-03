@@ -127,6 +127,34 @@ describe("Catalog Application Use Cases (Triple A)", () => {
       expect(adminResult.summary.publishedServices).toBe(4);
       expect(adminResult.summary.draftServices).toBe(1);
       expect(adminResult.summary.totalPricingPlans).toBe(4);
+      expect(adminResult.summary.totalSiteContents).toBe(9);
+    });
+
+    it("should update a database-driven SiteContentBlock with rich text and record an audit event", async () => {
+      // Arrange
+      const repository = new InMemoryCatalogAdapter();
+      const { logger, events } = createAuditSpy();
+      const useCase = new UpdateCatalogItemUseCase(repository, logger);
+
+      // Act
+      const updated = await useCase.execute({
+        kind: "content",
+        id: "home-hero",
+        heading: "Ujian Digital Sekolah Modern",
+        bodyRichText: "Mendukung **Cloud VPS** dan *Mini PC Local Hybrid* tanpa lag.",
+        primaryCtaLabel: "Mulai Demo",
+      });
+
+      // Assert
+      expect(updated.kind).toBe("content");
+      if (updated.kind === "content") {
+        expect(updated.data.heading).toBe("Ujian Digital Sekolah Modern");
+        expect(updated.data.bodyRichText).toContain("**Cloud VPS**");
+        expect(updated.data.primaryCtaLabel).toBe("Mulai Demo");
+      }
+      expect(events).toHaveLength(1);
+      expect(events[0]?.action).toBe("UPDATE");
+      expect(events[0]?.resourceKind).toBe("content");
     });
 
     it("should delete an existing catalog item and log a DELETE audit event", async () => {
@@ -260,6 +288,8 @@ describe("Catalog Application Use Cases (Triple A)", () => {
         findPricingPlanById: vi.fn().mockRejectedValue(new Error("DB timeout")),
         savePricingPlan: vi.fn().mockRejectedValue(new Error("DB timeout")),
         deletePricingPlan: vi.fn().mockRejectedValue(new Error("DB timeout")),
+        findSiteContentById: vi.fn().mockRejectedValue(new Error("DB timeout")),
+        saveSiteContent: vi.fn().mockRejectedValue(new Error("DB timeout")),
       };
       const getPublicUseCase = new GetPublicCatalogUseCase(failingRepository);
 
@@ -314,6 +344,28 @@ describe("Catalog Application Use Cases (Triple A)", () => {
       await expect(updateCall).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(deleteCall).rejects.toMatchObject({ code: "FORBIDDEN" });
       expect(audit.events).toHaveLength(0);
+    });
+
+    it("should reject SiteContentBlock update containing unsafe script or javascript URI payloads", async () => {
+      // Arrange
+      const repository = new InMemoryCatalogAdapter();
+      const updateUseCase = new UpdateCatalogItemUseCase(repository);
+
+      // Act
+      const scriptCall = updateUseCase.execute({
+        kind: "content",
+        id: "home-hero",
+        bodyRichText: "Halo <script>alert(1)</script> dunia ujian sekolah.",
+      });
+      const jsUriCall = updateUseCase.execute({
+        kind: "content",
+        id: "home-hero",
+        bodyRichText: "Klik [bahaya](javascript:alert(1)) untuk mencoba XSS.",
+      });
+
+      // Assert
+      await expect(scriptCall).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+      await expect(jsUriCall).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
     });
   });
 });

@@ -22,6 +22,7 @@ import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { AppLink } from "@/components/ui/link";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Typography } from "@/components/ui/typography";
 import { getClientAuthService } from "@/core/auth/client-auth-service";
 import { getErrorMessage } from "@/core/utils/errorUtils";
@@ -38,9 +39,10 @@ interface LoginFieldErrors {
 
 export interface CmsLoginViewProps {
   readonly onLoginSuccess?: () => void;
+  readonly redirectTo?: string;
 }
 
-export function CmsLoginView({ onLoginSuccess }: CmsLoginViewProps) {
+export function CmsLoginView({ onLoginSuccess, redirectTo = "/admin" }: CmsLoginViewProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -94,10 +96,11 @@ export function CmsLoginView({ onLoginSuccess }: CmsLoginViewProps) {
 
       setPassword("");
       onLoginSuccess?.();
+      router.replace(redirectTo);
       router.refresh();
     } catch (error) {
       setAuthError(
-        getErrorMessage(error, "Gagal masuk ke CMS. Periksa email dan kata sandi Anda."),
+        getErrorMessage(error, "Gagal masuk ke Admin Console. Periksa email dan kata sandi Anda."),
       );
     } finally {
       setIsSubmitting(false);
@@ -107,9 +110,12 @@ export function CmsLoginView({ onLoginSuccess }: CmsLoginViewProps) {
   return (
     <Box
       as="main"
-      className="flex min-h-screen flex-col justify-center bg-surface-muted py-12"
+      className="relative flex min-h-screen w-full flex-col justify-center overflow-x-clip bg-surface-secondary py-12"
       data-testid="cms-login-view"
     >
+      <Box className="absolute top-4 right-4 sm:top-6 sm:right-6">
+        <ThemeToggle showLabel />
+      </Box>
       <Container size="sm" className="max-w-md">
         <Flex direction="col" gap="lg">
           <Flex direction="col" align="center" gap="sm" className="text-center">
@@ -120,11 +126,11 @@ export function CmsLoginView({ onLoginSuccess }: CmsLoginViewProps) {
             >
               <ShieldCheck className="size-6" aria-hidden="true" />
             </Flex>
-            <Badge variant="secondary">Server-Verified CMS Access</Badge>
-            <Typography variant="h2" align="center">
-              Aksaventra CMS Admin
+            <Badge variant="secondary">Server-Verified Admin Access</Badge>
+            <Typography variant="h2" align="center" className="tracking-tight text-foreground">
+              Aksaventra Admin Console
             </Typography>
-            <Typography variant="muted" align="center">
+            <Typography variant="muted" align="center" className="text-muted-foreground">
               Masuk untuk mengelola ekosistem aplikasi, katalog jasa sekolah, paket harga, dan inbox
               permintaan demo sekolah.
             </Typography>
@@ -195,7 +201,7 @@ export function CmsLoginView({ onLoginSuccess }: CmsLoginViewProps) {
                   data-testid="cms-login-submit"
                 >
                   <LockKeyhole className="size-4" aria-hidden="true" />
-                  {isSubmitting ? "Memverifikasi Sesi..." : "Masuk ke Dashboard CMS"}
+                  {isSubmitting ? "Memverifikasi Sesi..." : "Masuk ke Admin Console"}
                 </Button>
               </Form>
             </CardContent>

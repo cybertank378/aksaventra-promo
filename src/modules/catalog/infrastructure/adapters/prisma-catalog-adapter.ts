@@ -15,6 +15,12 @@ import {
   type SchoolService,
   type SchoolServiceCategory,
 } from "@/modules/catalog/domain/school-service";
+import {
+  createSiteContentBlock,
+  type SiteContentBlock,
+  type SiteContentBlockId,
+  type SiteContentPageKey,
+} from "@/modules/catalog/domain/site-content";
 
 export interface PrismaProductRow {
   readonly id: string;
@@ -50,6 +56,18 @@ export interface PrismaPricingRow {
   readonly features: string[];
   readonly isPopular: boolean;
   readonly status: PublicationStatus;
+  readonly updatedAt: Date;
+}
+
+export interface PrismaSiteContentRow {
+  readonly id: string;
+  readonly pageKey: string;
+  readonly badge: string;
+  readonly heading: string;
+  readonly bodyRichText: string;
+  readonly primaryCtaLabel: string;
+  readonly secondaryCtaLabel: string;
+  readonly highlights: string[];
   readonly updatedAt: Date;
 }
 
@@ -137,6 +155,32 @@ export interface CatalogPrismaClient {
     }): Promise<PrismaPricingRow>;
     deleteMany(args: { where: { id: string } }): Promise<{ count: number }>;
   };
+  siteContentRecord: {
+    findMany(args: { orderBy: { createdAt: "asc" } }): Promise<PrismaSiteContentRow[]>;
+    findUnique(args: { where: { id: string } }): Promise<PrismaSiteContentRow | null>;
+    upsert(args: {
+      where: { id: string };
+      create: {
+        id: string;
+        pageKey: string;
+        badge: string;
+        heading: string;
+        bodyRichText: string;
+        primaryCtaLabel: string;
+        secondaryCtaLabel: string;
+        highlights: string[];
+      };
+      update: {
+        pageKey: string;
+        badge: string;
+        heading: string;
+        bodyRichText: string;
+        primaryCtaLabel: string;
+        secondaryCtaLabel: string;
+        highlights: string[];
+      };
+    }): Promise<PrismaSiteContentRow>;
+  };
 }
 
 function mapProductRow(row: PrismaProductRow): ProductOverview {
@@ -182,6 +226,20 @@ function mapPricingRow(row: PrismaPricingRow): PricingPlan {
   });
 }
 
+function mapSiteContentRow(row: PrismaSiteContentRow): SiteContentBlock {
+  return createSiteContentBlock({
+    id: row.id as SiteContentBlockId,
+    pageKey: row.pageKey as SiteContentPageKey,
+    badge: row.badge,
+    heading: row.heading,
+    bodyRichText: row.bodyRichText,
+    primaryCtaLabel: row.primaryCtaLabel,
+    secondaryCtaLabel: row.secondaryCtaLabel,
+    highlights: row.highlights,
+    updatedAt: row.updatedAt.toISOString(),
+  });
+}
+
 /**
  * Secondary PostgreSQL Adapter backed by Prisma 7 (@prisma/adapter-pg).
  * Uses strictly parameterized Prisma Client calls and explicit field allowlists
@@ -191,16 +249,18 @@ export class PrismaCatalogAdapter implements CatalogRepositoryPort {
   constructor(private readonly prisma: CatalogPrismaClient) {}
 
   public async getSnapshot(): Promise<CatalogSnapshot> {
-    const [productRows, serviceRows, pricingRows] = await Promise.all([
+    const [productRows, serviceRows, pricingRows, contentRows] = await Promise.all([
       this.prisma.productOverviewRecord.findMany({ orderBy: { createdAt: "asc" } }),
       this.prisma.schoolServiceRecord.findMany({ orderBy: { createdAt: "asc" } }),
       this.prisma.pricingPlanRecord.findMany({ orderBy: { createdAt: "asc" } }),
+      this.prisma.siteContentRecord.findMany({ orderBy: { createdAt: "asc" } }),
     ]);
 
     return Object.freeze({
       products: Object.freeze(productRows.map(mapProductRow)),
       services: Object.freeze(serviceRows.map(mapServiceRow)),
       pricingPlans: Object.freeze(pricingRows.map(mapPricingRow)),
+      siteContents: Object.freeze(contentRows.map(mapSiteContentRow)),
     });
   }
 
@@ -312,5 +372,36 @@ export class PrismaCatalogAdapter implements CatalogRepositoryPort {
   public async deletePricingPlan(id: string): Promise<boolean> {
     const result = await this.prisma.pricingPlanRecord.deleteMany({ where: { id } });
     return result.count > 0;
+  }
+
+  public async findSiteContentById(id: SiteContentBlockId): Promise<SiteContentBlock | null> {
+    const row = await this.prisma.siteContentRecord.findUnique({ where: { id } });
+    return row ? mapSiteContentRow(row) : null;
+  }
+
+  public async saveSiteContent(content: SiteContentBlock): Promise<SiteContentBlock> {
+    const row = await this.prisma.siteContentRecord.upsert({
+      where: { id: content.id },
+      create: {
+        id: content.id,
+        pageKey: content.pageKey,
+        badge: content.badge,
+        heading: content.heading,
+        bodyRichText: content.bodyRichText,
+        primaryCtaLabel: content.primaryCtaLabel,
+        secondaryCtaLabel: content.secondaryCtaLabel,
+        highlights: [...content.highlights],
+      },
+      update: {
+        pageKey: content.pageKey,
+        badge: content.badge,
+        heading: content.heading,
+        bodyRichText: content.bodyRichText,
+        primaryCtaLabel: content.primaryCtaLabel,
+        secondaryCtaLabel: content.secondaryCtaLabel,
+        highlights: [...content.highlights],
+      },
+    });
+    return mapSiteContentRow(row);
   }
 }

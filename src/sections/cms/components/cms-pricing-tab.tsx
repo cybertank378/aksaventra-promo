@@ -19,6 +19,8 @@ import { Form } from "@/components/ui/form";
 import { Grid } from "@/components/ui/grid";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RichTextContent } from "@/components/ui/rich-text-content";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Select, SelectOption } from "@/components/ui/select";
 import { TableRowSkeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -220,7 +222,7 @@ export function CmsPricingTab() {
   };
 
   return (
-    <Box className="space-y-4" data-testid="cms-pricing-panel">
+    <Box className="min-w-0 space-y-4" data-testid="cms-pricing-panel">
       <Card>
         <CardHeader>
           <Flex direction="responsive" align="start" justify="between" gap="md">
@@ -286,12 +288,12 @@ export function CmsPricingTab() {
                               </Badge>
                             ) : null}
                           </Flex>
-                          <Typography variant="caption" className="font-medium text-primary">
+                          <Typography variant="caption" className="font-medium text-primary-text">
                             {plan.schoolTarget}
                           </Typography>
-                          <Typography variant="caption" className="line-clamp-1">
-                            {plan.description}
-                          </Typography>
+                          <Box className="line-clamp-1">
+                            <RichTextContent content={plan.description} className="text-xs" />
+                          </Box>
                         </Flex>
                       </TableCell>
                       <TableCell>
@@ -364,7 +366,7 @@ export function CmsPricingTab() {
       </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-xl" data-testid="cms-pricing-dialog">
+        <DialogContent className="max-w-2xl" data-testid="cms-pricing-dialog">
           <DialogHeader>
             <DialogTitle>
               {editingPlan ? "Edit Paket Harga" : "Tambah Paket Harga Sekolah"}
@@ -452,22 +454,22 @@ export function CmsPricingTab() {
               </Select>
             </Grid>
 
-            <Textarea
-              label="Deskripsi Paket"
+            <RichTextEditor
+              label="Deskripsi Paket (Rich Text)"
               placeholder="Ringkasan kecocokan paket untuk kebutuhan ujian sekolah..."
               required
-              rows={2}
+              minRows={3}
               value={formState.description}
               error={formErrors.description}
-              data-testid="cms-pricing-description"
-              onChange={(event) => {
-                const next = { ...formState, description: event.target.value };
+              helperText="Mendukung format **tebal**, *miring*, subjudul, daftar poin, dan tautan aman."
+              testId="cms-pricing-description"
+              onChange={(nextValue) => {
+                const next = { ...formState, description: nextValue };
                 setFormState(next);
                 if (formErrors.description) {
                   validateSingleField("description", next);
                 }
               }}
-              onBlur={() => validateSingleField("description", formState)}
             />
 
             <Textarea

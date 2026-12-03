@@ -3,14 +3,14 @@ import type * as React from "react";
 import type { BoxElement } from "@/components/ui/box";
 import { cn } from "@/lib/cn";
 
-const containerVariants = cva("mx-auto w-full px-4 sm:px-6 lg:px-8", {
+const containerVariants = cva("mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-10", {
   variants: {
     size: {
       sm: "max-w-3xl",
       md: "max-w-5xl",
-      lg: "max-w-6xl",
-      xl: "max-w-7xl",
-      full: "max-w-full",
+      lg: "max-w-[1440px]",
+      xl: "max-w-[1560px]",
+      full: "max-w-none",
     },
   },
   defaultVariants: {

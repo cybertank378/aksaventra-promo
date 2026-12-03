@@ -1,27 +1,28 @@
 "use client";
 
+import type * as React from "react";
 import { useEffect, useState } from "react";
 import { Box } from "@/components/ui/box";
 import type { CatalogSnapshotDTO } from "@/modules/catalog/domain/catalog-snapshot";
-import { HeroAksaventraSection } from "@/sections/promotion/components/hero-aksaventra-section";
-import { PricingComparisonSection } from "@/sections/promotion/components/pricing-comparison-section";
-import { ProductOverviewSection } from "@/sections/promotion/components/product-overview-section";
 import { PromotionFooter } from "@/sections/promotion/components/promotion-footer";
 import { PromotionNavbar } from "@/sections/promotion/components/promotion-navbar";
 import { SchoolInquiryModal } from "@/sections/promotion/components/school-inquiry-modal";
-import { SchoolServicesSection } from "@/sections/promotion/components/school-services-section";
 import { ServiceDetailDialog } from "@/sections/promotion/components/service-detail-dialog";
 import { PromotionProvider } from "@/sections/promotion/context/promotion-context";
 
-export interface PromotionLandingSectionProps {
+export interface PromotionShellProps {
   readonly initialCatalog?: CatalogSnapshotDTO;
+  readonly children: React.ReactNode;
 }
 
-export function PromotionLandingSection({ initialCatalog }: PromotionLandingSectionProps) {
+export function PromotionShell({ initialCatalog, children }: PromotionShellProps) {
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     setIsHydrated(true);
+    if (typeof window !== "undefined" && window.scrollX !== 0) {
+      window.scrollTo({ left: 0, top: window.scrollY, behavior: "instant" });
+    }
   }, []);
 
   return (
@@ -29,14 +30,11 @@ export function PromotionLandingSection({ initialCatalog }: PromotionLandingSect
       <Box
         data-testid="promotion-landing"
         data-hydrated={isHydrated ? "true" : "false"}
-        className="flex min-h-screen flex-col bg-background"
+        className="flex min-h-screen w-full flex-col overflow-x-clip bg-background text-foreground"
       >
         <PromotionNavbar />
-        <Box as="main" className="flex-1">
-          <HeroAksaventraSection />
-          <ProductOverviewSection />
-          <SchoolServicesSection />
-          <PricingComparisonSection />
+        <Box as="main" className="min-w-0 w-full flex-1 overflow-x-clip">
+          {children}
         </Box>
         <PromotionFooter />
         <ServiceDetailDialog />

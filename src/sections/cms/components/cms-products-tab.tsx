@@ -18,6 +18,8 @@ import { Flex } from "@/components/ui/flex";
 import { Form } from "@/components/ui/form";
 import { Grid } from "@/components/ui/grid";
 import { Input } from "@/components/ui/input";
+import { RichTextContent } from "@/components/ui/rich-text-content";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Select, SelectOption } from "@/components/ui/select";
 import { TableRowSkeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -201,7 +203,7 @@ export function CmsProductsTab() {
   };
 
   return (
-    <Box className="space-y-4" data-testid="cms-products-panel">
+    <Box className="min-w-0 space-y-4" data-testid="cms-products-panel">
       <Card>
         <CardHeader>
           <Flex direction="responsive" align="start" justify="between" gap="md">
@@ -258,12 +260,12 @@ export function CmsProductsTab() {
                           <Typography variant="body" className="font-semibold text-foreground">
                             {product.title}
                           </Typography>
-                          <Typography variant="caption" className="font-medium text-primary">
+                          <Typography variant="caption" className="font-medium text-primary-text">
                             {product.tagline}
                           </Typography>
-                          <Typography variant="caption" className="line-clamp-2">
-                            {product.summary}
-                          </Typography>
+                          <Box className="line-clamp-2">
+                            <RichTextContent content={product.summary} className="text-xs" />
+                          </Box>
                         </Flex>
                       </TableCell>
                       <TableCell>
@@ -332,7 +334,7 @@ export function CmsProductsTab() {
       </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-xl" data-testid="cms-product-dialog">
+        <DialogContent className="max-w-2xl" data-testid="cms-product-dialog">
           <DialogHeader>
             <DialogTitle>
               {editingProduct ? "Edit Penjelasan Aplikasi" : "Tambah Modul Aplikasi Aksaventra"}
@@ -416,22 +418,22 @@ export function CmsProductsTab() {
               </Select>
             </Grid>
 
-            <Textarea
-              label="Ringkasan Penjelasan"
+            <RichTextEditor
+              label="Ringkasan Penjelasan (Rich Text)"
               placeholder="Jelaskan manfaat utama modul ini bagi operasional ujian sekolah..."
               required
-              rows={3}
+              minRows={4}
               value={formState.summary}
               error={formErrors.summary}
-              data-testid="cms-product-summary"
-              onChange={(event) => {
-                const next = { ...formState, summary: event.target.value };
+              helperText="Mendukung format **tebal**, *miring*, subjudul, daftar poin, dan tautan aman."
+              testId="cms-product-summary"
+              onChange={(nextValue) => {
+                const next = { ...formState, summary: nextValue };
                 setFormState(next);
                 if (formErrors.summary) {
                   validateSingleField("summary", next);
                 }
               }}
-              onBlur={() => validateSingleField("summary", formState)}
             />
 
             <Textarea

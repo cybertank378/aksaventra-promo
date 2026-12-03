@@ -6,10 +6,13 @@ const alertVariants = cva("relative w-full rounded-xl border p-4 text-sm", {
   variants: {
     variant: {
       default: "border-border bg-card text-foreground",
-      info: "border-indigo-200 bg-secondary text-secondary-foreground",
-      success: "border-emerald-200 bg-success-subtle text-success-subtle-foreground",
-      warning: "border-amber-200 bg-warning-subtle text-warning-subtle-foreground",
-      destructive: "border-rose-200 bg-destructive-subtle text-destructive-subtle-foreground",
+      info: "border-indigo-200 bg-secondary text-secondary-foreground dark:border-indigo-800/70",
+      success:
+        "border-emerald-200 bg-success-subtle text-success-subtle-foreground dark:border-emerald-800/70",
+      warning:
+        "border-amber-200 bg-warning-subtle text-warning-subtle-foreground dark:border-amber-800/70",
+      destructive:
+        "border-rose-200 bg-destructive-subtle text-destructive-subtle-foreground dark:border-rose-800/70",
     },
   },
   defaultVariants: {

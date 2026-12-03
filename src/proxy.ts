@@ -28,9 +28,10 @@ function isProtectedApiRequest(request: NextRequest): boolean {
 
 /**
  * Next.js 16 Proxy boundary (ISO/IEC 27001 Annex A.5.15, A.8.5, A.8.28).
- * Enforces no-store/noindex headers on /cms & API routes and rejects protected API calls
+ * Enforces no-store/noindex headers on /admin, /login, & API routes and rejects protected API calls
  * that lack a structurally valid session cookie before invoking route handlers.
- * Full cryptographic HMAC-SHA256 & CSRF verification is enforced in Server Components and Route Handlers.
+ * Full cryptographic HMAC-SHA256 & CSRF verification is enforced in (private)/layout.tsx,
+ * Server Components, and API Controllers.
  */
 export function proxy(request: NextRequest): NextResponse {
   const config = getAppConfig();
@@ -56,5 +57,11 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/cms/:path*", "/api/catalog/:path*", "/api/inquiry/:path*", "/api/auth/:path*"],
+  matcher: [
+    "/admin/:path*",
+    "/login/:path*",
+    "/api/catalog/:path*",
+    "/api/inquiry/:path*",
+    "/api/auth/:path*",
+  ],
 };

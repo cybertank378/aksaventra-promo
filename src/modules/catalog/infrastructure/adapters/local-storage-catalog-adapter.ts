@@ -10,6 +10,7 @@ import {
 import type { PricingPlan } from "@/modules/catalog/domain/pricing-plan";
 import type { ProductOverview } from "@/modules/catalog/domain/product-overview";
 import type { SchoolService } from "@/modules/catalog/domain/school-service";
+import type { SiteContentBlock, SiteContentBlockId } from "@/modules/catalog/domain/site-content";
 import { createInitialCatalogSeed } from "@/modules/catalog/infrastructure/seed/catalog-seed-data";
 
 export const CATALOG_LOCAL_STORAGE_KEY = getAppConfig().storageKeys.catalog;
@@ -52,8 +53,15 @@ export class LocalStorageCatalogAdapter implements CatalogRepositoryPort {
 
     try {
       const hydrated = fromCatalogSnapshotDTO(parsed);
-      this.fallbackSnapshot = hydrated;
-      return hydrated;
+      const merged: CatalogSnapshot =
+        hydrated.siteContents.length > 0
+          ? hydrated
+          : Object.freeze({
+              ...hydrated,
+              siteContents: this.fallbackSnapshot.siteContents,
+            });
+      this.fallbackSnapshot = merged;
+      return merged;
     } catch {
       this.writeSnapshot(this.fallbackSnapshot);
       return this.fallbackSnapshot;
@@ -163,5 +171,24 @@ export class LocalStorageCatalogAdapter implements CatalogRepositoryPort {
       pricingPlans: Object.freeze(nextPlans),
     });
     return true;
+  }
+
+  public async findSiteContentById(id: SiteContentBlockId): Promise<SiteContentBlock | null> {
+    const snapshot = this.readSnapshot();
+    return snapshot.siteContents.find((item) => item.id === id) ?? null;
+  }
+
+  public async saveSiteContent(content: SiteContentBlock): Promise<SiteContentBlock> {
+    const snapshot = this.readSnapshot();
+    const exists = snapshot.siteContents.some((item) => item.id === content.id);
+    const nextContents = exists
+      ? snapshot.siteContents.map((item) => (item.id === content.id ? content : item))
+      : [...snapshot.siteContents, content];
+
+    this.writeSnapshot({
+      ...snapshot,
+      siteContents: Object.freeze(nextContents),
+    });
+    return content;
   }
 }

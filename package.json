@@ -43,6 +43,7 @@
     "argon2": "^0.45.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "eddyter": "^1.4.27",
     "lucide-react": "^1.83.0",
     "next": "^16.4.6",
     "pg": "^8.23.1",

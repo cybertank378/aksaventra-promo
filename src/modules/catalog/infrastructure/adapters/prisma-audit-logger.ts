@@ -6,7 +6,7 @@ import type {
 import type { CatalogItemKind } from "@/modules/catalog/domain/catalog-snapshot";
 import type { PublicationStatus } from "@/modules/catalog/domain/publication-status";
 
-type PrismaItemKind = "PRODUCT" | "SERVICE" | "PRICING";
+type PrismaItemKind = "PRODUCT" | "SERVICE" | "PRICING" | "CONTENT";
 
 export interface PrismaAuditLogRow {
   readonly action: CatalogAuditAction;
@@ -41,6 +41,9 @@ function toPrismaKind(kind: CatalogItemKind): PrismaItemKind {
   if (kind === "service") {
     return "SERVICE";
   }
+  if (kind === "content") {
+    return "CONTENT";
+  }
   return "PRICING";
 }
 
@@ -50,6 +53,9 @@ function fromPrismaKind(kind: PrismaItemKind): CatalogItemKind {
   }
   if (kind === "SERVICE") {
     return "service";
+  }
+  if (kind === "CONTENT") {
+    return "content";
   }
   return "pricing";
 }

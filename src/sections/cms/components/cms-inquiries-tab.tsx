@@ -65,7 +65,7 @@ export function CmsInquiriesTab() {
   }, [inquiries, statusFilter]);
 
   return (
-    <Box className="space-y-6" data-testid="cms-inquiries-panel">
+    <Box className="min-w-0 space-y-6" data-testid="cms-inquiries-panel">
       <Card>
         <CardHeader>
           <Flex direction="responsive" align="start" justify="between" gap="md">
@@ -214,7 +214,7 @@ export function CmsInquiriesTab() {
       <Card>
         <CardHeader>
           <Flex align="center" gap="sm">
-            <History className="size-5 text-primary" aria-hidden="true" />
+            <History className="size-5 text-primary-text" aria-hidden="true" />
             <Box>
               <CardTitle>Log Audit Mutasi CMS (ISO/IEC 27001 Annex A.8.15)</CardTitle>
               <CardDescription>

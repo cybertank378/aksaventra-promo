@@ -2,6 +2,7 @@ import type { CatalogSnapshot } from "@/modules/catalog/domain/catalog-snapshot"
 import { createPricingPlan } from "@/modules/catalog/domain/pricing-plan";
 import { createProductOverview } from "@/modules/catalog/domain/product-overview";
 import { createSchoolService } from "@/modules/catalog/domain/school-service";
+import { createSiteContentBlock } from "@/modules/catalog/domain/site-content";
 
 const SEED_TIMESTAMP = "2026-04-01T08:00:00.000Z";
 
@@ -12,11 +13,11 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
       title: "Aksaventra CBT Proctoring",
       tagline: "Mod CBT 500 concurrent pada 1 VPS terisolasi khusus sekolah",
       summary:
-        "Sistem ujian berbasis komputer (Moodle + Mod CBT) dengan alokasi 1 VPS terisolasi per sekolah (8 vCPU, 16-24 GB RAM, NVMe SSD, Nginx, PHP 8.3, Redis) agar 500 siswa dapat login, memuat soal, dan auto-save jawaban serentak tanpa lag.",
+        "Sistem ujian berbasis komputer (Moodle + Mod CBT) dengan alokasi 1 VPS terisolasi khusus per sekolah yang dioptimalkan untuk trafik tinggi agar 500 siswa dapat login, memuat soal, dan auto-save jawaban serentak tanpa lag.",
       iconKey: "shield-check",
       highlights: [
         "1 VPS terisolasi khusus per sekolah (tidak berbagi resource dengan sekolah lain)",
-        "Tuning Nginx, PHP-FPM 8.3, & Redis Session/Cache untuk 500 peserta konkuren",
+        "Optimasi server penuh untuk menampung hingga 500 peserta ujian konkuren tanpa hambatan",
         "Latensi rendah ke ISP Indonesia (<30 ms) untuk AJAX auto-save jawaban real-time",
         "Anti-cheat safe mode, pengawasan proktor, dan backup otomatis harian S3/R2",
       ],
@@ -63,7 +64,7 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
       name: "Instalasi & Konfigurasi Server LMS Moodle + Mod CBT (VPS Cloud)",
       category: "INSTALASI_SERVER",
       shortDescription:
-        "Penyiapan 1 node VPS terisolasi berkapasitas 500 concurrent (8 vCPU, 16-24 GB RAM, NVMe, Nginx, PHP 8.3, Redis), kustomisasi logo sekolah, subdomain khusus, dan sertifikat SSL aktif.",
+        "Penyiapan 1 node VPS Cloud terisolasi berkapasitas 500 concurrent yang dioptimalkan untuk ujian serentak, kustomisasi logo sekolah, subdomain khusus, dan sertifikat SSL aktif.",
       estimatedDuration: "1-2 Hari Kerja",
       price: 300_000,
       currency: "IDR",
@@ -111,7 +112,7 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
       name: "Jasa Setup & Tuning Server Fisik / VPS Mandiri Sekolah",
       category: "MAINTENANCE",
       shortDescription:
-        "Jasa instalasi, hardening Linux, serta tuning Nginx, PHP 8.3, Redis, dan Moodle + Mod CBT pada server fisik on-premise atau VPS yang disewa sendiri oleh pihak sekolah (Draft internal CMS).",
+        "Jasa instalasi, hardening keamanan sistem, serta optimasi performa Moodle + Mod CBT pada server fisik on-premise atau VPS yang disewa sendiri oleh pihak sekolah (Draft internal CMS).",
       estimatedDuration: "2-3 Hari Kerja",
       price: 3_500_000,
       currency: "IDR",
@@ -131,8 +132,8 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
       currency: "IDR",
       billingCycle: "TAHUNAN",
       features: [
-        "1 VPS terisolasi khusus sekolah (8 vCPU, 16-24 GB RAM, 150-200 GB NVMe SSD)",
-        "Stack siap burst traffic: Debian/Ubuntu + Nginx + PHP 8.3 + Redis Cache (hemat I/O 70%)",
+        "1 VPS Cloud terisolasi khusus sekolah berkinerja tinggi dengan penyimpanan cepat berkapasitas besar",
+        "Konfigurasi server siap burst traffic dengan optimasi cache dan efisiensi I/O untuk ujian serentak",
         "Kapasitas minimum 500 pengguna konkuren (login, muat soal, & auto-save serentak)",
         "Lokasi server Singapura/Jakarta (port 1 Gbps, latensi <30 ms ke ISP Indonesia)",
         "Gratis biaya setup awal (Rp 0), kustomisasi logo sekolah, & subdomain + SSL aktif",
@@ -178,7 +179,7 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
       currency: "IDR",
       billingCycle: "TAHUNAN",
       features: [
-        "1 VPS terisolasi 500+ concurrent (8 vCPU, 16-24 GB RAM, 150-200 GB NVMe, Nginx + PHP 8.3 + Redis)",
+        "1 VPS Cloud terisolasi berkapasitas 500+ concurrent dengan tuning performa prioritas",
         "Onboarding & setup menyeluruh (Rp 1.000.000 Thn ke-1): branding, subdomain khusus, & SSL aktif",
         "Impor penuh data akun siswa, guru, rombongan belajar, mata pelajaran, & bank soal awal",
         "Sesi simulasi ujian pra-hari-H dan pelatihan mendalam bagi operator serta proktor sekolah",
@@ -201,7 +202,7 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
       currency: "IDR",
       billingCycle: "TAHUNAN",
       features: [
-        "Hak milik resmi sekolah (inventaris aset): 1 Unit Mini PC Intel N100 (16GB DDR5, 512GB NVMe) + UPS 650VA",
+        "Hak milik resmi sekolah (inventaris aset): 1 Unit Mini PC Server siap pakai + UPS pelindung mati lampu",
         "Termasuk lisensi sistem LMS Moodle + Mod CBT 500 concurrent, kabel LAN Cat6, & konfigurasi awal",
         "Anti-putus koneksi internet: 500 siswa ujian lewat LAN/Wi-Fi sekolah (1 Gbps, latensi <5 ms)",
         "Akses jarak jauh guru & admin dari rumah via enkripsi Cloudflare Tunnel tanpa sewa IP Publik",
@@ -217,9 +218,122 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
     }),
   ];
 
+  const siteContents = [
+    createSiteContentBlock({
+      id: "home-hero",
+      pageKey: "home",
+      badge: "ISO/IEC 27001 Aligned",
+      heading: "Ujian Sekolah Serentak, Aman, dan Siap Offline",
+      bodyRichText:
+        "Satu ekosistem ujian modern berbasis **Cloud VPS terisolasi** maupun **Mini PC Local Hybrid** untuk kelancaran asesmen sekolah Anda.",
+      primaryCtaLabel: "Jadwalkan Demo",
+      secondaryCtaLabel: "Eksplor Fitur",
+      highlights: [
+        "500 Concurrent Stabil",
+        "Offline-First LAN",
+        "Anti-Cheat Proctoring",
+        "Cloud VPS & Mini PC Hybrid|Tetap stabil saat internet sekolah terputus",
+      ],
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "home-features-teaser",
+      pageKey: "home",
+      badge: "Ekosistem Fitur",
+      heading: "Tiga Pilar Ujian Modern dalam Satu Platform",
+      bodyRichText:
+        "Dirancang ringkas untuk kebutuhan **proktor, guru, dan operator lab** sekolah tanpa kerumitan operasional.",
+      primaryCtaLabel: "Pelajari Detail Fitur",
+      highlights: [
+        "Pengawasan ujian serentak yang stabil dengan proteksi anti-cheat aktif.",
+        "Server lokal lab komputer yang tetap berjalan penuh tanpa internet publik.",
+        "Sinkronisasi data kelas, bank soal HOTS/AKM, dan rekap nilai ke LMS.",
+      ],
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "home-services-teaser",
+      pageKey: "home",
+      badge: "Layanan Pendampingan",
+      heading: "Implementasi Terima Beres Didampingi Engineer",
+      bodyRichText:
+        "Mulai dari **instalasi server**, migrasi bank soal **HOTS/AKM**, hingga pelatihan proktor sebelum hari ujian.",
+      primaryCtaLabel: "Lihat Semua Layanan Sekolah",
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "home-pricing-teaser",
+      pageKey: "home",
+      badge: "Skema Lisensi Sekolah",
+      heading: "Biaya Tahunan Transparan untuk BOS & Komite",
+      bodyRichText:
+        "Pilih paket **Cloud VPS** atau **Mini PC Local Hybrid** yang selaras dengan anggaran tahunan sekolah.",
+      primaryCtaLabel: "Bandingkan Semua Paket",
+      secondaryCtaLabel: "Lihat Detail Benefit",
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "home-cta-banner",
+      pageKey: "home",
+      heading: "Siapkan Ujian Sekolah Tanpa Hambatan",
+      bodyRichText:
+        "Diskusikan kebutuhan perangkat, jumlah peserta, serta simulasi jadwal demo bersama tim **Aksaventra**.",
+      primaryCtaLabel: "Jadwalkan Demo",
+      secondaryCtaLabel: "Lihat Paket Harga",
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "page-fitur",
+      pageKey: "fitur",
+      badge: "Fitur & Arsitektur Produk",
+      heading: "Tiga Pilar Ekosistem Aplikasi Sekolah",
+      bodyRichText:
+        "Pelajari cara kerja setiap modul **Aksaventra** untuk ujian serentak, operasional *offline-first* di laboratorium, dan sinkronisasi LMS sekolah.",
+      primaryCtaLabel: "Jadwalkan Demo",
+      secondaryCtaLabel: "Lihat Paket Harga",
+      highlights: [
+        "Ingin melihat simulasi langsung di perangkat sekolah Anda?",
+        "Pilih skema paket tahunan atau jadwalkan demo teknis bersama tim Aksaventra.",
+      ],
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "page-layanan",
+      pageKey: "layanan",
+      badge: "Layanan Implementasi Sekolah",
+      heading: "Katalog Jasa & Pendampingan IT Sekolah",
+      bodyRichText:
+        "Didampingi langsung oleh engineer pendidikan berpengalaman, mulai dari **instalasi server ujian lokal/cloud**, konversi soal **HOTS/AKM**, hingga pelatihan operator sekolah.",
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "page-harga",
+      pageKey: "harga",
+      badge: "Transparansi Biaya & Lisensi",
+      heading: "Paket Harga & Lisensi Sekolah Aksaventra",
+      bodyRichText:
+        "Skema biaya transparan per tahun ajaran yang sesuai perencanaan **Dana BOS** maupun **Dana Komite Sekolah**, tersedia pilihan **Cloud VPS terisolasi** maupun **Mini PC Local Hybrid** (Pinjam Pakai atau Beli Putus Hak Milik Sekolah).",
+      updatedAt: SEED_TIMESTAMP,
+    }),
+    createSiteContentBlock({
+      id: "site-footer",
+      pageKey: "global",
+      badge: "Ekosistem Digital Sekolah",
+      heading: "Aksaventra",
+      bodyRichText:
+        "Platform ujian sekolah **CBT Proctoring**, **Portable Exam Engine** *offline-first*, dan integrasi **Moodle LMS**.",
+      highlights: [
+        "© 2026 Aksaventra EdTech. Seluruh hak cipta dilindungi.",
+        "CBT Proctoring · Portable Exam Engine · LMS Sync",
+      ],
+      updatedAt: SEED_TIMESTAMP,
+    }),
+  ];
+
   return Object.freeze({
     products: Object.freeze(products),
     services: Object.freeze(services),
     pricingPlans: Object.freeze(pricingPlans),
+    siteContents: Object.freeze(siteContents),
   });
 }

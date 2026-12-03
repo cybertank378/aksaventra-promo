@@ -40,7 +40,7 @@ export function CmsSummaryCards() {
             <Typography variant="caption" className="font-semibold uppercase tracking-wide">
               Modul Produk
             </Typography>
-            <Boxes className="size-4 text-primary" aria-hidden="true" />
+            <Boxes className="size-4 text-primary-text" aria-hidden="true" />
           </Flex>
           <Typography variant="h2" className="mt-2 tabular-nums">
             {totalProducts}
@@ -57,7 +57,7 @@ export function CmsSummaryCards() {
             <Typography variant="caption" className="font-semibold uppercase tracking-wide">
               Jasa Sekolah
             </Typography>
-            <Briefcase className="size-4 text-primary" aria-hidden="true" />
+            <Briefcase className="size-4 text-primary-text" aria-hidden="true" />
           </Flex>
           <Flex align="baseline" gap="sm" className="mt-2">
             <Typography variant="h2" className="tabular-nums">
@@ -78,7 +78,7 @@ export function CmsSummaryCards() {
             <Typography variant="caption" className="font-semibold uppercase tracking-wide">
               Paket Harga
             </Typography>
-            <Tags className="size-4 text-primary" aria-hidden="true" />
+            <Tags className="size-4 text-primary-text" aria-hidden="true" />
           </Flex>
           <Flex align="baseline" gap="sm" className="mt-2">
             <Typography variant="h2" className="tabular-nums">
@@ -98,7 +98,7 @@ export function CmsSummaryCards() {
             <Typography variant="caption" className="font-semibold uppercase tracking-wide">
               Inbox Inquiry
             </Typography>
-            <Inbox className="size-4 text-primary" aria-hidden="true" />
+            <Inbox className="size-4 text-primary-text" aria-hidden="true" />
           </Flex>
           <Flex align="baseline" gap="sm" className="mt-2">
             <Typography variant="h2" className="tabular-nums">

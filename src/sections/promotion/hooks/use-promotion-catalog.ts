@@ -8,6 +8,7 @@ import {
   fromCatalogSnapshotDTO,
 } from "@/modules/catalog/domain/catalog-snapshot";
 import type { SchoolService, SchoolServiceCategory } from "@/modules/catalog/domain/school-service";
+import type { SiteContentBlock, SiteContentBlockId } from "@/modules/catalog/domain/site-content";
 import { HttpCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/http-catalog-adapter";
 import type { SubmitSchoolInquiryInput } from "@/modules/inquiry/application/schemas/inquiry-input-schema";
 import {
@@ -20,6 +21,7 @@ export type ServiceSortOrder = "default" | "price-asc" | "price-desc";
 
 export interface UsePromotionCatalogResult {
   readonly catalog: CatalogSnapshot | null;
+  readonly getSiteContent: (id: SiteContentBlockId) => SiteContentBlock | undefined;
   readonly filteredServices: readonly SchoolService[];
   readonly isLoading: boolean;
   readonly errorMessage: string | null;
@@ -65,10 +67,26 @@ export function usePromotionCatalog(
   }, [catalogAdapter]);
 
   React.useEffect(() => {
-    if (!initialCatalogDTO) {
+    if (initialCatalogDTO) {
+      setCatalog(fromCatalogSnapshotDTO(initialCatalogDTO));
+      setIsLoading(false);
+    } else {
       void reloadCatalog();
     }
   }, [initialCatalogDTO, reloadCatalog]);
+
+  const siteContentMap = React.useMemo(() => {
+    const map = new Map<SiteContentBlockId, SiteContentBlock>();
+    for (const block of catalog?.siteContents ?? []) {
+      map.set(block.id, block);
+    }
+    return map;
+  }, [catalog]);
+
+  const getSiteContent = React.useCallback(
+    (id: SiteContentBlockId) => siteContentMap.get(id),
+    [siteContentMap],
+  );
 
   const filteredServices = React.useMemo(() => {
     if (!catalog) {
@@ -110,6 +128,7 @@ export function usePromotionCatalog(
 
   return {
     catalog,
+    getSiteContent,
     filteredServices,
     isLoading,
     errorMessage,

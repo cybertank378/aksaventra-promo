@@ -3,7 +3,11 @@ import {
   assertPublicationStatus,
   type PublicationStatus,
 } from "@/modules/catalog/domain/publication-status";
-import { sanitizeIdentifier, sanitizePlainText } from "@/modules/catalog/domain/text-sanitizer";
+import {
+  sanitizeIdentifier,
+  sanitizePlainText,
+  sanitizeRichText,
+} from "@/modules/catalog/domain/text-sanitizer";
 
 export const PRODUCT_ICON_KEYS = [
   "shield-check",
@@ -67,7 +71,7 @@ export function createProductOverview(params: CreateProductOverviewParams): Prod
     );
   }
 
-  const summary = sanitizePlainText(params.summary);
+  const summary = sanitizeRichText(params.summary);
   if (summary.length < 10) {
     throw new CatalogDomainError(
       "INVALID_ENTITY_FIELD",

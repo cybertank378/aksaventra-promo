@@ -4,7 +4,11 @@ import {
   assertPublicationStatus,
   type PublicationStatus,
 } from "@/modules/catalog/domain/publication-status";
-import { sanitizeIdentifier, sanitizePlainText } from "@/modules/catalog/domain/text-sanitizer";
+import {
+  sanitizeIdentifier,
+  sanitizePlainText,
+  sanitizeRichText,
+} from "@/modules/catalog/domain/text-sanitizer";
 
 export const SCHOOL_SERVICE_CATEGORIES = [
   "INSTALASI_SERVER",
@@ -73,7 +77,7 @@ export function createSchoolService(params: CreateSchoolServiceParams): SchoolSe
     );
   }
 
-  const shortDescription = sanitizePlainText(params.shortDescription);
+  const shortDescription = sanitizeRichText(params.shortDescription);
   if (shortDescription.length < 10) {
     throw new CatalogDomainError(
       "INVALID_ENTITY_FIELD",

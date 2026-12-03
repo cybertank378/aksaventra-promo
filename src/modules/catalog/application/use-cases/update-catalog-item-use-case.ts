@@ -6,6 +6,7 @@ import { CatalogDomainError } from "@/modules/catalog/domain/errors";
 import { createPricingPlan } from "@/modules/catalog/domain/pricing-plan";
 import { createProductOverview } from "@/modules/catalog/domain/product-overview";
 import { createSchoolService } from "@/modules/catalog/domain/school-service";
+import { createSiteContentBlock } from "@/modules/catalog/domain/site-content";
 
 export class UpdateCatalogItemUseCase {
   constructor(
@@ -97,6 +98,39 @@ export class UpdateCatalogItemUseCase {
       });
 
       return { kind: "service", data: saved };
+    }
+
+    if (input.kind === "content") {
+      const current = await this.safeCall(() => this.repository.findSiteContentById(input.id));
+      if (!current) {
+        throw new CatalogDomainError(
+          "ITEM_NOT_FOUND",
+          `Blok konten halaman "${input.id}" tidak ditemukan.`,
+        );
+      }
+
+      const updated = createSiteContentBlock({
+        id: current.id,
+        pageKey: current.pageKey,
+        badge: input.badge ?? current.badge,
+        heading: input.heading ?? current.heading,
+        bodyRichText: input.bodyRichText ?? current.bodyRichText,
+        primaryCtaLabel: input.primaryCtaLabel ?? current.primaryCtaLabel,
+        secondaryCtaLabel: input.secondaryCtaLabel ?? current.secondaryCtaLabel,
+        highlights: input.highlights ?? current.highlights,
+        updatedAt: now,
+      });
+
+      const saved = await this.safeCall(() => this.repository.saveSiteContent(updated));
+      await this.auditLogger?.record({
+        action: "UPDATE",
+        resourceKind: "content",
+        resourceId: saved.id,
+        actorRole,
+        timestamp: now,
+      });
+
+      return { kind: "content", data: saved };
     }
 
     const current = await this.safeCall(() => this.repository.findPricingPlanById(input.id));

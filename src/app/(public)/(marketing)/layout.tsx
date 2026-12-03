@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { getAppLoggerService } from "@/core/services/app-logger-service";
 import { GetPublicCatalogUseCase } from "@/modules/catalog/application/use-cases/get-public-catalog-use-case";
 import {
@@ -5,11 +6,15 @@ import {
   toCatalogSnapshotDTO,
 } from "@/modules/catalog/domain/catalog-snapshot";
 import { resolveCatalogRepository } from "@/modules/catalog/infrastructure/catalog-repository-factory";
-import { PromotionLandingSection } from "@/sections/promotion/components/promotion-landing-section";
+import { PromotionShell } from "@/sections/promotion/components/promotion-shell";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+interface MarketingLayoutProps {
+  readonly children: React.ReactNode;
+}
+
+export default async function MarketingLayout({ children }: MarketingLayoutProps) {
   let initialCatalog: CatalogSnapshotDTO | undefined;
 
   try {
@@ -19,10 +24,10 @@ export default async function HomePage() {
   } catch {
     getAppLoggerService().error({
       type: "SSR_PUBLIC_CATALOG_LOAD_FAILED",
-      route: "/",
+      route: "/(public)/(marketing)",
       message: "Gagal memuat snapshot katalog publik saat SSR; menyerahkan ke error state klien.",
     });
   }
 
-  return <PromotionLandingSection initialCatalog={initialCatalog} />;
+  return <PromotionShell initialCatalog={initialCatalog}>{children}</PromotionShell>;
 }

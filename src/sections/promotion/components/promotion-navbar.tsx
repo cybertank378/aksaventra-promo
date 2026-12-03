@@ -1,6 +1,7 @@
 "use client";
 
-import { LayoutDashboard, Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Box } from "@/components/ui/box";
 import { Button } from "@/components/ui/button";
@@ -8,41 +9,62 @@ import { Container } from "@/components/ui/container";
 import { Flex } from "@/components/ui/flex";
 import { AppLink } from "@/components/ui/link";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Typography } from "@/components/ui/typography";
+import { cn } from "@/lib/cn";
 import { usePromotionContext } from "@/sections/promotion/context/promotion-context";
 
 const NAV_LINKS = [
-  { href: "#produk", label: "Fitur" },
-  { href: "#jasa", label: "Layanan" },
-  { href: "#harga", label: "Harga" },
+  { href: "/", label: "Beranda", testId: "nav-link-home" },
+  { href: "/fitur", label: "Fitur", testId: "nav-link-fitur" },
+  { href: "/layanan", label: "Layanan", testId: "nav-link-layanan" },
+  { href: "/harga", label: "Harga", testId: "nav-link-harga" },
 ] as const;
 
 export function PromotionNavbar() {
-  const { openInquiryModal } = usePromotionContext();
+  const pathname = usePathname();
+  const { getSiteContent, openInquiryModal } = usePromotionContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const brandBlock = getSiteContent("site-footer");
+  const heroBlock = getSiteContent("home-hero");
+  const brandTitle = brandBlock?.heading ?? "Aksaventra";
+  const brandSubtitle = brandBlock?.badge ?? "Ekosistem Digital Sekolah";
+  const ctaLabel = heroBlock?.primaryCtaLabel || "Jadwalkan Demo";
 
   return (
     <Box
       as="header"
-      className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b border-border/80 bg-card/85 backdrop-blur-md"
     >
       <Container size="xl">
-        <Flex align="center" justify="between" gap="sm" className="h-16">
-          <AppLink href="/" className="shrink-0 text-slate-900 no-underline hover:text-indigo-600">
+        <Box className="flex h-16 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+          <AppLink
+            href="/"
+            className="min-w-0 w-fit shrink text-foreground no-underline hover:text-primary-text md:justify-self-start"
+          >
             <Flex align="center" gap="sm">
               <Flex
                 align="center"
                 justify="center"
-                className="size-9 rounded-lg bg-indigo-600 text-white shadow-xs"
+                className="size-9 shrink-0 rounded-lg bg-primary text-primary-foreground shadow-xs"
               >
                 <ShieldCheck className="size-5" aria-hidden="true" />
               </Flex>
               <Flex direction="col">
-                <Typography as="span" variant="h4" className="leading-none tracking-tight">
-                  Aksaventra
+                <Typography
+                  as="span"
+                  variant="h4"
+                  className="leading-none tracking-tight text-foreground"
+                >
+                  {brandTitle}
                 </Typography>
-                <Typography as="span" variant="caption" className="hidden text-slate-600 sm:inline">
-                  Ekosistem Digital Sekolah
+                <Typography
+                  as="span"
+                  variant="caption"
+                  className="hidden text-muted-foreground sm:inline"
+                >
+                  {brandSubtitle}
                 </Typography>
               </Flex>
             </Flex>
@@ -53,35 +75,38 @@ export function PromotionNavbar() {
             aria-label="Navigasi utama"
             align="center"
             gap="xs"
-            className="hidden md:flex"
+            className="hidden justify-self-center md:flex"
           >
-            {NAV_LINKS.map((item) => (
-              <AppLink
-                key={item.href}
-                href={item.href}
-                className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 no-underline hover:bg-slate-100 hover:text-slate-900"
-              >
-                {item.label}
-              </AppLink>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <AppLink
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  data-testid={item.testId}
+                  className={cn(
+                    "rounded-lg px-3.5 py-2 text-sm font-medium no-underline transition-colors",
+                    isActive
+                      ? "bg-secondary font-semibold text-secondary-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </AppLink>
+              );
+            })}
           </Flex>
 
-          <Flex align="center" gap="xs">
-            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <AppLink href="/cms" className="text-slate-700 no-underline hover:text-slate-900">
-                <LayoutDashboard className="size-4" aria-hidden="true" />
-                <Typography as="span" variant="caption" className="font-semibold text-slate-700">
-                  Portal CMS
-                </Typography>
-              </AppLink>
-            </Button>
+          <Flex align="center" gap="xs" className="shrink-0 justify-self-end">
+            <ThemeToggle />
             <Button
               size="sm"
               className="hidden sm:inline-flex"
               data-testid="nav-consult-btn"
               onClick={() => openInquiryModal("Permintaan Demo Aplikasi Aksaventra")}
             >
-              Jadwalkan Demo
+              {ctaLabel}
             </Button>
             <Button
               variant="outline"
@@ -97,12 +122,12 @@ export function PromotionNavbar() {
               ) : (
                 <Menu className="size-4" aria-hidden="true" />
               )}
-              <Typography as="span" variant="caption" className="font-semibold text-slate-900">
+              <Typography as="span" variant="caption" className="font-semibold text-foreground">
                 {mobileMenuOpen ? "Tutup" : "Menu"}
               </Typography>
             </Button>
           </Flex>
-        </Flex>
+        </Box>
 
         {mobileMenuOpen ? (
           <Box
@@ -111,26 +136,27 @@ export function PromotionNavbar() {
             aria-label="Navigasi seluler"
             className="pb-4 md:hidden"
           >
-            <Separator className="mb-3 bg-slate-200" />
+            <Separator className="mb-3" />
             <Flex direction="col" gap="xs">
-              {NAV_LINKS.map((item) => (
-                <AppLink
-                  key={item.href}
-                  href={item.href}
-                  className="min-h-11 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 no-underline hover:bg-slate-100 hover:text-slate-900"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {item.label}
-                </AppLink>
-              ))}
-              <AppLink
-                href="/cms"
-                className="min-h-11 rounded-lg px-3 py-2 text-sm font-semibold text-indigo-600 no-underline hover:bg-indigo-50"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <LayoutDashboard className="size-4" aria-hidden="true" />
-                Portal Admin CMS
-              </AppLink>
+              {NAV_LINKS.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <AppLink
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "min-h-11 rounded-lg px-3 py-2 text-sm font-medium no-underline",
+                      isActive
+                        ? "bg-secondary font-semibold text-secondary-foreground"
+                        : "text-foreground hover:bg-muted",
+                    )}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {item.label}
+                  </AppLink>
+                );
+              })}
               <Box className="pt-2 sm:hidden">
                 <Button
                   className="w-full"
@@ -139,7 +165,7 @@ export function PromotionNavbar() {
                     openInquiryModal("Permintaan Demo Aplikasi Aksaventra");
                   }}
                 >
-                  Jadwalkan Demo
+                  {ctaLabel}
                 </Button>
               </Box>
             </Flex>

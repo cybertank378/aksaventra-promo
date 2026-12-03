@@ -15,18 +15,26 @@ import {
   type SchoolService,
   type SchoolServiceCategory,
 } from "@/modules/catalog/domain/school-service";
+import {
+  createSiteContentBlock,
+  type SiteContentBlock,
+  type SiteContentBlockId,
+  type SiteContentPageKey,
+} from "@/modules/catalog/domain/site-content";
 
-export type CatalogItemKind = "product" | "service" | "pricing";
+export type CatalogItemKind = "product" | "service" | "pricing" | "content";
 
 export type CatalogItem =
   | { readonly kind: "product"; readonly data: ProductOverview }
   | { readonly kind: "service"; readonly data: SchoolService }
-  | { readonly kind: "pricing"; readonly data: PricingPlan };
+  | { readonly kind: "pricing"; readonly data: PricingPlan }
+  | { readonly kind: "content"; readonly data: SiteContentBlock };
 
 export interface CatalogSnapshot {
   readonly products: readonly ProductOverview[];
   readonly services: readonly SchoolService[];
   readonly pricingPlans: readonly PricingPlan[];
+  readonly siteContents: readonly SiteContentBlock[];
 }
 
 export interface ProductOverviewDTO {
@@ -64,10 +72,23 @@ export interface PricingPlanDTO {
   readonly updatedAt: string;
 }
 
+export interface SiteContentBlockDTO {
+  readonly id: SiteContentBlockId;
+  readonly pageKey: SiteContentPageKey;
+  readonly badge: string;
+  readonly heading: string;
+  readonly bodyRichText: string;
+  readonly primaryCtaLabel: string;
+  readonly secondaryCtaLabel: string;
+  readonly highlights: readonly string[];
+  readonly updatedAt: string;
+}
+
 export interface CatalogSnapshotDTO {
   readonly products: readonly ProductOverviewDTO[];
   readonly services: readonly SchoolServiceDTO[];
   readonly pricingPlans: readonly PricingPlanDTO[];
+  readonly siteContents: readonly SiteContentBlockDTO[];
 }
 
 export function toProductOverviewDTO(entity: ProductOverview): ProductOverviewDTO {
@@ -111,11 +132,26 @@ export function toPricingPlanDTO(entity: PricingPlan): PricingPlanDTO {
   };
 }
 
+export function toSiteContentBlockDTO(entity: SiteContentBlock): SiteContentBlockDTO {
+  return {
+    id: entity.id,
+    pageKey: entity.pageKey,
+    badge: entity.badge,
+    heading: entity.heading,
+    bodyRichText: entity.bodyRichText,
+    primaryCtaLabel: entity.primaryCtaLabel,
+    secondaryCtaLabel: entity.secondaryCtaLabel,
+    highlights: [...entity.highlights],
+    updatedAt: entity.updatedAt,
+  };
+}
+
 export function toCatalogSnapshotDTO(snapshot: CatalogSnapshot): CatalogSnapshotDTO {
   return {
     products: snapshot.products.map(toProductOverviewDTO),
     services: snapshot.services.map(toSchoolServiceDTO),
     pricingPlans: snapshot.pricingPlans.map(toPricingPlanDTO),
+    siteContents: snapshot.siteContents.map(toSiteContentBlockDTO),
   };
 }
 
@@ -169,10 +205,27 @@ export function fromPricingPlanDTO(dto: {
   });
 }
 
+export function fromSiteContentBlockDTO(dto: SiteContentBlockDTO): SiteContentBlock {
+  return createSiteContentBlock({
+    id: dto.id,
+    pageKey: dto.pageKey,
+    badge: dto.badge,
+    heading: dto.heading,
+    bodyRichText: dto.bodyRichText,
+    primaryCtaLabel: dto.primaryCtaLabel,
+    secondaryCtaLabel: dto.secondaryCtaLabel,
+    highlights: dto.highlights,
+    updatedAt: dto.updatedAt,
+  });
+}
+
 export function fromCatalogSnapshotDTO(dto: CatalogSnapshotDTO): CatalogSnapshot {
   return Object.freeze({
     products: Object.freeze(dto.products.map((item) => createProductOverview(item))),
     services: Object.freeze(dto.services.map((item) => fromSchoolServiceDTO(item))),
     pricingPlans: Object.freeze(dto.pricingPlans.map((item) => fromPricingPlanDTO(item))),
+    siteContents: Object.freeze(
+      (dto.siteContents ?? []).map((item) => fromSiteContentBlockDTO(item)),
+    ),
   });
 }

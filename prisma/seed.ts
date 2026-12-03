@@ -115,6 +115,31 @@ async function seedDatabase(): Promise<void> {
     }
 
     const inquirySeed = createInitialInquirySeed();
+
+    for (const content of catalogSeed.siteContents) {
+      await prisma.siteContentRecord.upsert({
+        where: { id: content.id },
+        create: {
+          id: content.id,
+          pageKey: content.pageKey,
+          badge: content.badge,
+          heading: content.heading,
+          bodyRichText: content.bodyRichText,
+          primaryCtaLabel: content.primaryCtaLabel,
+          secondaryCtaLabel: content.secondaryCtaLabel,
+          highlights: [...content.highlights],
+        },
+        update: {
+          pageKey: content.pageKey,
+          badge: content.badge,
+          heading: content.heading,
+          bodyRichText: content.bodyRichText,
+          primaryCtaLabel: content.primaryCtaLabel,
+          secondaryCtaLabel: content.secondaryCtaLabel,
+          highlights: [...content.highlights],
+        },
+      });
+    }
     for (const inquiry of inquirySeed) {
       await prisma.schoolInquiryRecord.upsert({
         where: { id: inquiry.id },
