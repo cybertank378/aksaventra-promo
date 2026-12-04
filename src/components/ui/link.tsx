@@ -45,7 +45,7 @@ export function AppLink({
   const safeHref = sanitizeHref(href);
   const isInternal = !external && (safeHref.startsWith("/") || safeHref.startsWith("#"));
   const baseClassName = cn(
-    "inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "inline-flex items-center gap-1.5 font-medium text-primary-text underline-offset-4 transition-colors hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     className,
   );
 

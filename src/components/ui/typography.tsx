@@ -18,7 +18,7 @@ const typographyVariants = cva("", {
     tone: {
       default: "text-foreground",
       muted: "text-muted-foreground",
-      primary: "text-primary",
+      primary: "text-primary-text",
       success: "text-success-subtle-foreground",
       warning: "text-warning-subtle-foreground",
       destructive: "text-destructive-subtle-foreground",

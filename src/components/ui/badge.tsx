@@ -8,10 +8,14 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-indigo-200 bg-secondary text-secondary-foreground",
-        success: "border-emerald-200 bg-success-subtle text-success-subtle-foreground",
-        warning: "border-amber-200 bg-warning-subtle text-warning-subtle-foreground",
-        destructive: "border-rose-200 bg-destructive-subtle text-destructive-subtle-foreground",
+        secondary:
+          "border-indigo-200 bg-secondary text-secondary-foreground dark:border-indigo-800/70",
+        success:
+          "border-emerald-200 bg-success-subtle text-success-subtle-foreground dark:border-emerald-800/70",
+        warning:
+          "border-amber-200 bg-warning-subtle text-warning-subtle-foreground dark:border-amber-800/70",
+        destructive:
+          "border-rose-200 bg-destructive-subtle text-destructive-subtle-foreground dark:border-rose-800/70",
         outline: "border-border bg-card text-foreground",
         darkSubtle: "border-indigo-400/30 bg-indigo-500/20 text-indigo-100",
       },

@@ -10,7 +10,7 @@ export function Table({ className, containerClassName, ref, ...props }: TablePro
   return (
     <div
       className={cn(
-        "relative w-full overflow-x-auto rounded-lg border border-border",
+        "relative w-full overflow-x-auto rounded-lg border border-border [touch-action:pan-x_pan-y]",
         containerClassName,
       )}
     >
@@ -93,7 +93,10 @@ export function TableHead({ className, ref, ...props }: TableHeadProps) {
   return (
     <th
       ref={ref}
-      className={cn("h-11 px-4 text-left align-middle font-semibold text-slate-700", className)}
+      className={cn(
+        "h-11 px-4 text-left align-middle font-semibold text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   );

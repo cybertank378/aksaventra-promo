@@ -3,7 +3,7 @@ import type * as React from "react";
 import type { BoxElement } from "@/components/ui/box";
 import { cn } from "@/lib/cn";
 
-const gridVariants = cva("grid", {
+const gridVariants = cva("grid min-w-0 [&>*]:min-w-0", {
   variants: {
     cols: {
       1: "grid-cols-1",

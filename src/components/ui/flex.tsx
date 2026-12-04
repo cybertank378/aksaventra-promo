@@ -3,7 +3,7 @@ import type * as React from "react";
 import type { BoxElement } from "@/components/ui/box";
 import { cn } from "@/lib/cn";
 
-const flexVariants = cva("flex", {
+const flexVariants = cva("flex min-w-0", {
   variants: {
     direction: {
       row: "flex-row",

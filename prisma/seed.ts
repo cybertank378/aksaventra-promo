@@ -4,8 +4,8 @@ import argon2 from "argon2";
 import { Pool } from "pg";
 import { normalizeArgon2idHashEnv } from "../src/core/env";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { createInitialCatalogSeed } from "../src/modules/catalog/infrastructure/seed/catalog-seed-data";
-import { createInitialInquirySeed } from "../src/modules/inquiry/infrastructure/seed/inquiry-seed-data";
+import { createInitialCatalogSeed } from "../src/modules/catalog/infrastructure/repo/CatalogSeedData";
+import { createInitialInquirySeed } from "../src/modules/inquiry/infrastructure/repo/InquiryRepository";
 
 function loadEnvIfPresent(filePath: string): void {
   if (existsSync(filePath) && typeof process.loadEnvFile === "function") {
@@ -115,21 +115,53 @@ async function seedDatabase(): Promise<void> {
     }
 
     const inquirySeed = createInitialInquirySeed();
+
+    for (const content of catalogSeed.siteContents) {
+      await prisma.siteContentRecord.upsert({
+        where: { id: content.id },
+        create: {
+          id: content.id,
+          pageKey: content.pageKey,
+          badge: content.badge,
+          heading: content.heading,
+          bodyRichText: content.bodyRichText,
+          primaryCtaLabel: content.primaryCtaLabel,
+          secondaryCtaLabel: content.secondaryCtaLabel,
+          highlights: [...content.highlights],
+        },
+        update: {
+          pageKey: content.pageKey,
+          badge: content.badge,
+          heading: content.heading,
+          bodyRichText: content.bodyRichText,
+          primaryCtaLabel: content.primaryCtaLabel,
+          secondaryCtaLabel: content.secondaryCtaLabel,
+          highlights: [...content.highlights],
+        },
+      });
+    }
     for (const inquiry of inquirySeed) {
       await prisma.schoolInquiryRecord.upsert({
         where: { id: inquiry.id },
         create: {
           id: inquiry.id,
+          requestType: inquiry.requestType,
           schoolName: inquiry.schoolName,
           contactName: inquiry.contactName,
           email: inquiry.email,
           phone: inquiry.phone,
           studentCount: inquiry.studentCount,
           topic: inquiry.topic,
+          selectedPlanOrService: inquiry.selectedPlanOrService,
+          preferredSchedule: inquiry.preferredSchedule,
           notes: inquiry.notes,
           status: inquiry.status,
+          customerId: inquiry.customerId,
         },
         update: {
+          requestType: inquiry.requestType,
+          selectedPlanOrService: inquiry.selectedPlanOrService,
+          preferredSchedule: inquiry.preferredSchedule,
           status: inquiry.status,
           notes: inquiry.notes,
         },

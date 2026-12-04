@@ -10,7 +10,7 @@ export function Card({ className, ref, ...props }: CardProps) {
     <div
       ref={ref}
       className={cn(
-        "rounded-xl border border-border bg-card text-card-foreground shadow-xs transition-colors duration-150",
+        "min-w-0 rounded-xl border border-border bg-card text-card-foreground shadow-xs transition-colors duration-150",
         className,
       )}
       {...props}
@@ -59,7 +59,7 @@ export interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function CardContent({ className, ref, ...props }: CardContentProps) {
-  return <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />;
+  return <div ref={ref} className={cn("min-w-0 p-6 pt-0", className)} {...props} />;
 }
 
 export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {

@@ -1,15 +1,17 @@
 import { getCmsSessionManager } from "@/core/auth/cms-session-manager";
 import { getCsrfGuard } from "@/core/auth/csrf-guard";
-import { CreateCatalogItemUseCase } from "@/modules/catalog/application/use-cases/create-catalog-item-use-case";
-import { DeleteCatalogItemUseCase } from "@/modules/catalog/application/use-cases/delete-catalog-item-use-case";
-import { GetAdminCatalogUseCase } from "@/modules/catalog/application/use-cases/get-admin-catalog-use-case";
-import { GetPublicCatalogUseCase } from "@/modules/catalog/application/use-cases/get-public-catalog-use-case";
-import { UpdateCatalogItemUseCase } from "@/modules/catalog/application/use-cases/update-catalog-item-use-case";
+import { CatalogService } from "@/modules/catalog/application/services/CatalogService";
+import { CreateCatalogItemUseCase } from "@/modules/catalog/application/usecases/CreateCatalogItemUseCase";
+import { DeleteCatalogItemUseCase } from "@/modules/catalog/application/usecases/DeleteCatalogItemUseCase";
+import { GetAdminCatalogUseCase } from "@/modules/catalog/application/usecases/GetAdminCatalogUseCase";
+import { GetCatalogItemByIdUseCase } from "@/modules/catalog/application/usecases/GetCatalogItemByIdUseCase";
+import { GetPublicCatalogUseCase } from "@/modules/catalog/application/usecases/GetPublicCatalogUseCase";
+import { UpdateCatalogItemUseCase } from "@/modules/catalog/application/usecases/UpdateCatalogItemUseCase";
+import { CatalogController } from "@/modules/catalog/infrastructure/http/CatalogController";
 import {
   resolveCatalogAuditLogger,
   resolveCatalogRepository,
-} from "@/modules/catalog/infrastructure/catalog-repository-factory";
-import { CatalogController } from "@/modules/catalog/infrastructure/controllers/catalog-controller";
+} from "@/modules/catalog/infrastructure/repo/CatalogRepository";
 
 /**
  * Composition root factory for /api/catalog.
@@ -17,13 +19,17 @@ import { CatalogController } from "@/modules/catalog/infrastructure/controllers/
 export function makeCatalogController(): CatalogController {
   const repository = resolveCatalogRepository();
   const auditLogger = resolveCatalogAuditLogger();
+  const catalogService = new CatalogService(
+    new GetPublicCatalogUseCase(repository),
+    new GetAdminCatalogUseCase(repository),
+    new GetCatalogItemByIdUseCase(repository),
+    new CreateCatalogItemUseCase(repository, auditLogger),
+    new UpdateCatalogItemUseCase(repository, auditLogger),
+    new DeleteCatalogItemUseCase(repository, auditLogger),
+  );
 
   return new CatalogController({
-    getPublicCatalogUseCase: new GetPublicCatalogUseCase(repository),
-    getAdminCatalogUseCase: new GetAdminCatalogUseCase(repository),
-    createCatalogItemUseCase: new CreateCatalogItemUseCase(repository, auditLogger),
-    updateCatalogItemUseCase: new UpdateCatalogItemUseCase(repository, auditLogger),
-    deleteCatalogItemUseCase: new DeleteCatalogItemUseCase(repository, auditLogger),
+    catalogService,
     auditLogger,
     sessionManager: getCmsSessionManager(),
     csrfGuard: getCsrfGuard(),

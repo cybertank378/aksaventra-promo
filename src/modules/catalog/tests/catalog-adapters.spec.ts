@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createSchoolService } from "@/modules/catalog/domain/school-service";
-import { InMemoryCatalogAdapter } from "@/modules/catalog/infrastructure/adapters/in-memory-catalog-adapter";
+import { createSchoolService } from "@/modules/catalog/domain/entities/CatalogEntity";
 import {
   CATALOG_LOCAL_STORAGE_KEY,
-  LocalStorageCatalogAdapter,
-} from "@/modules/catalog/infrastructure/adapters/local-storage-catalog-adapter";
+  InMemoryCatalogRepository as InMemoryCatalogAdapter,
+  LocalStorageCatalogRepository as LocalStorageCatalogAdapter,
+} from "@/modules/catalog/infrastructure/repo/CatalogRepository";
 
 describe("Catalog Infrastructure Adapters & Seed Data (Triple A)", () => {
   beforeEach(() => {

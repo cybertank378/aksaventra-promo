@@ -7,7 +7,13 @@ export interface DocumentHtmlProps extends React.ComponentPropsWithoutRef<"html"
 
 export function DocumentHtml({ lang, className, children, ...props }: DocumentHtmlProps) {
   return (
-    <html lang={lang} className={cn("scroll-smooth", className)} {...props}>
+    <html
+      lang={lang}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={cn("overflow-x-clip overscroll-x-none scroll-smooth", className)}
+      {...props}
+    >
       {children}
     </html>
   );
@@ -19,7 +25,7 @@ export function DocumentBody({ className, children, ...props }: DocumentBodyProp
   return (
     <body
       className={cn(
-        "min-h-screen bg-background font-sans text-foreground antialiased selection:bg-indigo-100 selection:text-indigo-900",
+        "min-h-screen overflow-x-clip overscroll-x-none bg-background font-sans text-foreground antialiased selection:bg-secondary selection:text-secondary-foreground",
         className,
       )}
       {...props}
