@@ -9,6 +9,7 @@ export function DocumentHtml({ lang, className, children, ...props }: DocumentHt
   return (
     <html
       lang={lang}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={cn("overflow-x-clip overscroll-x-none scroll-smooth", className)}
       {...props}

@@ -1,11 +1,12 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Flex } from "@/components/ui/flex";
 import { AppImage } from "@/components/ui/image";
+import { AppLink } from "@/components/ui/link";
 import { Reveal } from "@/components/ui/reveal";
 import { RichTextContent } from "@/components/ui/rich-text-content";
 import { Typography } from "@/components/ui/typography";
@@ -142,9 +143,21 @@ export function PromotionFeatureTeaserCard({
         <CardHeader className="p-6 pb-2">
           <CardTitle className="text-lg tracking-tight text-foreground">{product.title}</CardTitle>
         </CardHeader>
-        <CardContent className="flex-1 px-6 pb-6 pt-0">
+        <CardContent className="flex-1 px-6 pb-4 pt-0">
           <RichTextContent content={caption} />
         </CardContent>
+        {product.id === "prod-portable-engine" ? (
+          <CardFooter className="border-t border-border/70 px-6 py-3.5">
+            <AppLink
+              href="/fitur#portable-cad"
+              data-testid="home-portable-cad-link"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-text no-underline hover:underline"
+            >
+              Lihat Blueprint 3D CAD (240×175×42 mm)
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </AppLink>
+          </CardFooter>
+        ) : null}
       </Card>
     </Reveal>
   );

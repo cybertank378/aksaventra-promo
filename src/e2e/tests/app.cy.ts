@@ -533,5 +533,47 @@ describe("Aksaventra Promo & CMS End-to-End Flow (ISSUE-08, Triple A)", () => {
           .and("contain.text", "Jadwal Demo");
       });
     });
+
+    it("should render Interactive Portable Engine 3D CAD Studio on /fitur with zero horizontal overflow", () => {
+      cy.visit("/");
+      cy.get('[data-testid="home-portable-cad-link"]').should("be.visible").click();
+      cy.location("pathname").should("eq", "/fitur");
+
+      cy.get('[data-testid="cbt-capabilities-section"]').should("be.visible");
+      cy.contains("Dokumentasi 7 Fitur Utama Aksaventra CBT").should("be.visible");
+      cy.get('[data-testid="cbt-filter-proctoring-keamanan"]').click();
+      cy.get('[data-testid="cbt-pillar-card-proctoring-keamanan"]').should("be.visible");
+      cy.get('[data-testid="cbt-filter-all"]').click();
+
+      cy.get('[data-testid="portable-cad-studio"]', { timeout: 15000 }).should("be.visible");
+      cy.contains("3D CAD Studio • Portable CBT Core (500 User)").should("be.visible");
+      cy.contains("Dimensi: 240 × 175 × 42 mm").should("be.visible");
+
+      cy.get('[data-testid="cad-view-top"]').click();
+      cy.contains("POV 1: ATAS (TOP VIEW)").should("be.visible");
+      cy.get('[data-testid="cad-view-quad"]').click();
+
+      cy.get('[data-testid="cad-toggle-xray"]').click();
+      cy.get('[data-testid="cad-toggle-rotate"]').click();
+      cy.get('[data-testid="cad-toggle-dims"]').click();
+
+      cy.contains("button", "MikroTik hEX S").click();
+      cy.get('[data-testid="cad-inspector-card"]')
+        .should("be.visible")
+        .and("contain.text", "MikroTik hEX S (E60iUGS)");
+
+      cy.contains("button", "100% Explode").click();
+      cy.contains("100%").should("be.visible");
+
+      for (const width of [360, 1280] as const) {
+        cy.viewport(width, 800);
+        cy.window().then((win) => {
+          win.scrollTo(200, 0);
+          expect(win.scrollX, `/fitur @ ${width}px scrollX`).to.eq(0);
+          expect(win.document.documentElement.scrollWidth).to.be.at.most(win.innerWidth);
+        });
+      }
+      cy.viewport(1440, 900);
+    });
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Box as BoxIcon, CheckCircle2, Layers } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Box } from "@/components/ui/box";
@@ -25,6 +26,18 @@ import {
   PRODUCT_ICON_BY_KEY,
   PRODUCT_VISUAL_BY_INDEX,
 } from "@/sections/promotion/atoms/PromotionDetailField";
+import { PromotionCbtFeatureMatrix } from "@/sections/promotion/molecules/PromotionCbtFeatureMatrix";
+
+const PromotionPortableCadStudio = dynamic(
+  () =>
+    import("@/sections/promotion/molecules/PromotionPortableCadStudio").then(
+      (mod) => mod.PromotionPortableCadStudio,
+    ),
+  {
+    ssr: false,
+    loading: () => <CardSkeleton className="min-h-[540px] rounded-2xl" />,
+  },
+);
 
 export interface PromotionDetailViewProps {
   readonly products: readonly ProductOverview[];
@@ -157,6 +170,28 @@ export function PromotionDetailView({
                                   </ListItem>
                                 ))}
                               </List>
+                              {product.id === "prod-cbt-proctoring" ? (
+                                <Box className="pt-1">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                    className="w-full sm:w-fit"
+                                  >
+                                    <AppLink
+                                      href="#cbt-capabilities"
+                                      data-testid="cbt-capabilities-jump-btn"
+                                      className="text-foreground no-underline hover:text-foreground"
+                                    >
+                                      <Layers
+                                        className="size-4 text-primary-text"
+                                        aria-hidden="true"
+                                      />
+                                      Eksplorasi 7 Fitur Utama Aksaventra CBT
+                                    </AppLink>
+                                  </Button>
+                                </Box>
+                              ) : null}
                             </Flex>
                           </Box>
                         </Grid>
@@ -227,6 +262,28 @@ export function PromotionDetailView({
                               </ListItem>
                             ))}
                           </List>
+                          {product.id === "prod-portable-engine" ? (
+                            <Box className="mt-5">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                asChild
+                                className="w-full sm:w-fit"
+                              >
+                                <AppLink
+                                  href="#portable-cad"
+                                  data-testid="portable-cad-jump-btn"
+                                  className="text-foreground no-underline hover:text-foreground"
+                                >
+                                  <BoxIcon
+                                    className="size-4 text-primary-text"
+                                    aria-hidden="true"
+                                  />
+                                  Buka 3D CAD Studio Enclosure (240×175×42 mm)
+                                </AppLink>
+                              </Button>
+                            </Box>
+                          ) : null}
                         </Box>
                       </CardContent>
                     </Card>
@@ -235,6 +292,28 @@ export function PromotionDetailView({
               })}
             </Grid>
           )}
+
+          <PromotionCbtFeatureMatrix />
+
+          <Reveal delayMs={150}>
+            <Flex direction="col" gap="md">
+              <Flex direction="col" gap="xs" className="max-w-3xl">
+                <Typography variant="caption" tone="primary" className="font-semibold">
+                  ARSITEKTUR HARDWARE PORTABLE
+                </Typography>
+                <Typography variant="h2" className="tracking-tight text-foreground">
+                  3D CAD Studio • Enclosure Portable CBT Core (500 User)
+                </Typography>
+                <Typography variant="body" className="text-muted-foreground">
+                  Inspeksi susunan perangkat keras di dalam casing akrilik laser cut 3.0mm berukuran
+                  240 × 175 × 42 mm secara interaktif melalui 4 sudut pandang (Quad POV), slider
+                  Exploded View, mode X-Ray, serta kartu detail setiap komponen.
+                </Typography>
+              </Flex>
+
+              <PromotionPortableCadStudio />
+            </Flex>
+          </Reveal>
 
           <Reveal delayMs={150}>
             <Card className="rounded-2xl border-border bg-surface-secondary p-6 sm:p-8">

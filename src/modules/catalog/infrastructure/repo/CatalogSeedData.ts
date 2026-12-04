@@ -29,15 +29,15 @@ export function createInitialCatalogSeed(): CatalogSnapshot {
     createProductOverview({
       id: "prod-portable-engine",
       title: "Aksaventra Portable Exam Engine",
-      tagline: "Mini PC Local Hybrid Server anti-putus internet + Cloudflare Tunnel",
+      tagline: "Mini PC Local Hybrid Server + Enclosure Portable CBT Core 500 User (240×175×42 mm)",
       summary:
-        "Unit server Mini PC berkecepatan tinggi dilengkapi UPS yang dipasang langsung di jaringan lokal (LAN/Wi-Fi) sekolah dengan enkripsi Cloudflare Tunnel, sehingga ujian tetap berjalan 100% lancar meski koneksi internet sekolah terputus.",
+        "Unit server Mini PC berkecepatan tinggi terintegrasi dengan Enclosure Portable CBT Core Akrilik 3.0mm (MikroTik hEX S, Switch PoE+ Ruijie 54W, dan Modem USB MiFi) serta UPS pelindung listrik dan Cloudflare Tunnel, sehingga ujian 500 peserta tetap lancar di jaringan lokal LAN/Wi-Fi meski koneksi internet sekolah terputus.",
       iconKey: "server",
       highlights: [
-        "Akses ujian melalui LAN/Wi-Fi sekolah berkecepatan 1 Gbps (latensi <5 ms)",
-        "Tetap berjalan penuh saat koneksi internet sekolah gangguan atau terputus",
-        "Akses guru dari rumah via Cloudflare Tunnel tanpa sewa IP Publik statis",
-        "Hemat daya listrik (15-25 Watt) dilengkapi UPS pelindung mati lampu",
+        "MikroTik hEX S + Switch PoE+ Ruijie 54W siap memberi daya 4-5 Access Point Wi-Fi 6 untuk 500+ peserta (subnet 10.10.0.1/22)",
+        "Enclosure akrilik laser cut 240 × 175 × 42 mm dengan ventilasi pasif cross-flow dan slot akses cepat USB MiFi (lte1)",
+        "Tetap berjalan penuh saat internet sekolah terputus dengan firewall isolasi klien dan akses Cloudflare Tunnel dari rumah",
+        "Hemat daya dan portabel lengkap dengan 8× brass standoff M3, 4× thumb screw, serta UPS pelindung mati lampu",
       ],
       status: "PUBLISHED",
       updatedAt: SEED_TIMESTAMP,
